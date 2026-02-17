@@ -1,0 +1,21 @@
+# Virtualenv
+.venv/
+venv/
+
+# Local workspace
+9team/
+
+# Cache / artifacts
+text-to-sql/var/chroma/
+text-to-sql/var/chroma_cache/
+
+# Sensitive local configuration
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+
+# Local Oracle clients / credentials
+query-visualization/oracle/
+text-to-sql/oracle/
+text-to-sql/var/metadata/connection_settings.json

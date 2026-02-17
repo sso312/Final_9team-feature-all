@@ -1,0 +1,94 @@
+{
+  "generated_at": "2026-02-15 19:16:41",
+  "base_url": "http://127.0.0.1:8080",
+  "total_requests": 1000,
+  "concurrency": 100,
+  "before_queue_disabled": {
+    "queue_enabled": false,
+    "load": {
+      "total_requests": 1000,
+      "concurrency": 100,
+      "elapsed_sec": 70.686,
+      "tps": 14.15,
+      "status_counts": {
+        "200": 27,
+        "0": 973
+      },
+      "http_200_rate_pct": 2.7,
+      "error_count": 973,
+      "latency_avg_ms": 6862.32,
+      "latency_p50_ms": 2047.83,
+      "latency_p95_ms": 25020.44,
+      "latency_max_ms": 25050.85
+    },
+    "metrics_baseline": {
+      "queue_enabled": false,
+      "queue": null,
+      "process_memory_rss_mb": 110.38
+    },
+    "metrics_final": {
+      "error": "metrics_fetch_timeout: timed out"
+    },
+    "metrics_peak": {
+      "peak_memory_rss_mb": 196.24,
+      "peak_queue_depth": 0
+    }
+  },
+  "after_queue_enabled": {
+    "queue_enabled": true,
+    "load": {
+      "total_requests": 1000,
+      "concurrency": 100,
+      "elapsed_sec": 177.434,
+      "tps": 5.64,
+      "status_counts": {
+        "200": 963,
+        "504": 37
+      },
+      "http_200_rate_pct": 96.3,
+      "error_count": 0,
+      "latency_avg_ms": 16911.02,
+      "latency_p50_ms": 16860.05,
+      "latency_p95_ms": 19447.68,
+      "latency_max_ms": 21146.3
+    },
+    "metrics_baseline": {
+      "queue_enabled": true,
+      "queue": {
+        "maxsize": 200,
+        "workers": 8,
+        "depth": 0,
+        "inflight": 0,
+        "submitted": 0,
+        "completed": 0,
+        "rejected": 0,
+        "timed_out": 0,
+        "failed": 0,
+        "avg_queue_wait_ms": 0.0,
+        "max_queue_wait_ms": 0.0
+      },
+      "process_memory_rss_mb": 110.18
+    },
+    "metrics_final": {
+      "queue_enabled": true,
+      "queue": {
+        "maxsize": 200,
+        "workers": 8,
+        "depth": 0,
+        "inflight": 0,
+        "submitted": 1000,
+        "completed": 1000,
+        "rejected": 0,
+        "timed_out": 37,
+        "failed": 0,
+        "avg_queue_wait_ms": 15379.84,
+        "max_queue_wait_ms": 23748.81
+      },
+      "process_memory_rss_mb": 231.04
+    },
+    "metrics_peak": {
+      "peak_memory_rss_mb": 252.28,
+      "peak_queue_depth": 113
+    }
+  }
+}

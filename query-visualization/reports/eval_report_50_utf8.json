@@ -1,0 +1,410 @@
+{
+  "case_count": 50,
+  "render_success_rate_pct": 92.0,
+  "fallback_rate_pct": 8.0,
+  "failure_free_rate_pct": 0.0,
+  "avg_latency_ms": 98.44,
+  "max_latency_ms": 475.55,
+  "results": [
+    {
+      "name": "normal_trend_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 475.55,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 125.63,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 125.56,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 115.67,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 119.64,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 196.71,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 109.27,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 101.75,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 73.61,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 77.96,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 75.58,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 69.93,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 232.85,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 225.83,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 201.04,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 192.43,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 221.63,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 278.59,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 96.42,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 96.04,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 81.26,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 74.21,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 74.58,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 72.5,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 122.41,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 60.56,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 111.04,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 64.87,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 63.22,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 65.28,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_high_cardinality_group",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 37.91,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_identifier_group_distribution",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 58.13,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_time_as_string",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 56.93,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_missing_numeric",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 2.54,
+      "failure_count": 7,
+      "attempt_count": 2
+    },
+    {
+      "name": "boundary_single_numeric_only",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 27.31,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_wide_multiseries",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 53.65,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_null_heavy",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 102.09,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_mixed_numeric_string",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 2.97,
+      "failure_count": 7,
+      "attempt_count": 2
+    },
+    {
+      "name": "boundary_long_tail",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 57.58,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_one_row",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 75.63,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_duplicate_rows",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 92.24,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_negative_values",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 58.6,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_empty_rows",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 2.1,
+      "failure_count": 7,
+      "attempt_count": 2
+    },
+    {
+      "name": "failure_all_null_rows",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 67.58,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_identifier_only",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 32.3,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_text_only",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 2.41,
+      "failure_count": 7,
+      "attempt_count": 2
+    },
+    {
+      "name": "failure_trend_without_time",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 77.57,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_non_numeric_y",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 32.39,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_sparse_mixed",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 53.44,
+      "failure_count": 1,
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_zero_variance_single_point",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 26.97,
+      "failure_count": 1,
+      "attempt_count": 1
+    }
+  ]
+}

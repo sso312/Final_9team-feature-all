@@ -1,0 +1,36 @@
+{
+  "mode": "mimic300",
+  "input_path": "C:\\final_9team\\Final_9team\\text-to-sql\\var\\metadata\\mimic_eval_300_noleak.jsonl",
+  "source_case_count": 1,
+  "evaluated_case_count": 0,
+  "fetch_success_rate_pct": 0.0,
+  "fetch_error_rate_pct": 100.0,
+  "non_empty_rate_pct": 0.0,
+  "render_success_non_empty_rate_pct": 0.0,
+  "sql_row_limit": 500,
+  "include_insight": false,
+  "render_success_rate_pct": 0.0,
+  "fallback_rate_pct": 0.0,
+  "failure_free_rate_pct": 0.0,
+  "avg_latency_ms": 0.0,
+  "max_latency_ms": 0.0,
+  "results": [
+    {
+      "name": "mimic300_001",
+      "question": "Count patients by gender",
+      "sql": "SELECT GENDER, COUNT(*) AS cnt FROM PATIENTS WHERE GENDER IS NOT NULL GROUP BY GENDER ORDER BY cnt DESC",
+      "meta": {
+        "source": "seed_noleak"
+      },
+      "fetch_status": "fetch_error",
+      "fetch_error": "ORA-00942: 테이블 또는 뷰가 존재하지 않습니다\n도움말: https://docs.oracle.com/error-help/db/ora-00942/",
+      "row_count": 0,
+      "renderable": false,
+      "fallback_used": false,
+      "total_latency_ms": 0.0,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 0
+    }
+  ]
+}

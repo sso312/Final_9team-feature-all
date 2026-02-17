@@ -1,0 +1,477 @@
+{
+  "case_count": 50,
+  "render_success_rate_pct": 96.0,
+  "fallback_rate_pct": 4.0,
+  "failure_free_rate_pct": 94.0,
+  "avg_latency_ms": 872975.16,
+  "max_latency_ms": 29158267.24,
+  "results": [
+    {
+      "name": "normal_trend_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 6844.27,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 470.57,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2776.6,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 497.22,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 437.59,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_trend_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 462.35,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 3136.97,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 421.24,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 441.95,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 570.99,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 467.82,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_distribution_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 557.82,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 14398938.94,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1864.17,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 29158267.24,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 7672.58,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2680.36,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_comparison_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 638.85,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2974.91,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 440.24,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 439.16,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 451.19,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 461.44,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_proportion_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 433.11,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_01",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 4361.86,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_02",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 490.2,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_03",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 509.49,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_04",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 504.33,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_05",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 425.25,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "normal_correlation_06",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 495.88,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_high_cardinality_group",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 3473.66,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_identifier_group_distribution",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1935.02,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_time_as_string",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1724.66,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_missing_numeric",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 3122.49,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_single_numeric_only",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1668.02,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_wide_multiseries",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1867.61,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_null_heavy",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 3137.14,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_mixed_numeric_string",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2270.84,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_long_tail",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 5773.55,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_one_row",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2173.7,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_duplicate_rows",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2068.15,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "boundary_negative_values",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2924.55,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_empty_rows",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 3235.6,
+      "failure_count": 6,
+      "failure_reasons": [
+        "normal_plan_empty",
+        "normal: no_plans",
+        "normal: no_renderable_chart",
+        "relaxed_plan_empty",
+        "relaxed: no_plans",
+        "relaxed: no_renderable_chart"
+      ],
+      "attempt_count": 2
+    },
+    {
+      "name": "failure_all_null_rows",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 3115.68,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_identifier_only",
+      "renderable": false,
+      "fallback_used": true,
+      "total_latency_ms": 1553.6,
+      "failure_count": 6,
+      "failure_reasons": [
+        "normal_plan_empty",
+        "normal: no_plans",
+        "normal: no_renderable_chart",
+        "relaxed_plan_empty",
+        "relaxed: no_plans",
+        "relaxed: no_renderable_chart"
+      ],
+      "attempt_count": 2
+    },
+    {
+      "name": "failure_text_only",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2039.14,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_trend_without_time",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1827.92,
+      "failure_count": 1,
+      "failure_reasons": [
+        "trend_blocked: rate/amount trend는 시간 binning(경과시간 포함)이 필요합니다."
+      ],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_non_numeric_y",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1723.28,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_sparse_mixed",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 1789.11,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    },
+    {
+      "name": "failure_zero_variance_single_point",
+      "renderable": true,
+      "fallback_used": false,
+      "total_latency_ms": 2199.5,
+      "failure_count": 0,
+      "failure_reasons": [],
+      "attempt_count": 1
+    }
+  ],
+  "mode": "synthetic"
+}

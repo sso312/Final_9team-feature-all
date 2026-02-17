@@ -1,0 +1,206 @@
+﻿"use client"
+
+import { useEffect, useMemo, useState } from "react"
+import { useRouter } from "next/navigation"
+import { AppSidebar, type ViewType } from "@/components/app-sidebar"
+import { ConnectionView } from "@/components/views/connection-view"
+import { QueryView } from "@/components/views/query-view"
+import { DashboardView } from "@/components/views/dashboard-view"
+import { AuditView } from "@/components/views/audit-view"
+import { CohortView } from "@/components/views/cohort-view"
+import { ThemeToggle } from "@/components/theme-toggle"
+import { useAuth } from "@/components/auth-provider"
+import { Badge } from "@/components/ui/badge"
+import { Database, Shield, Bell, Menu, LogOut } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent } from "@/components/ui/sheet"
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
+
+export default function Home() {
+  const router = useRouter()
+  const { user, isHydrated, logout } = useAuth()
+  const [currentView, setCurrentView] = useState<ViewType>("connection")
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!isHydrated) return
+    if (!user) {
+      router.replace("/login")
+    }
+  }, [isHydrated, user, router])
+
+  useEffect(() => {
+    const openQueryView = () => setCurrentView("query")
+    window.addEventListener("ql-open-query-view", openQueryView)
+    return () => {
+      window.removeEventListener("ql-open-query-view", openQueryView)
+    }
+  }, [])
+
+  const userInitial = useMemo(() => {
+    const base = (user?.name || "").trim()
+    return base ? base.charAt(0) : "?"
+  }, [user?.name])
+
+  const handleLogout = () => {
+    logout()
+    router.replace("/login")
+  }
+
+  const renderView = () => {
+    switch (currentView) {
+      case "connection":
+        return <ConnectionView />
+      case "query":
+        return <QueryView />
+      case "dashboard":
+        return <DashboardView />
+      case "audit":
+        return <AuditView />
+      case "cohort":
+        return <CohortView />
+      default:
+        return <ConnectionView />
+    }
+  }
+
+  const getViewTitle = () => {
+    switch (currentView) {
+      case "connection":
+        return "DB 연결/권한 설정"
+      case "query":
+        return "쿼리 & 분석"
+      case "dashboard": return "결과 보드"
+      case "audit": return "감사 로그"
+      case "cohort": return "코호트 생성"
+      default: return ""
+    }
+  }
+
+  const handleViewChange = (view: ViewType) => {
+    setCurrentView(view)
+    setMobileMenuOpen(false)
+  }
+
+  if (!isHydrated || !user) {
+    return (
+      <div className="h-screen flex items-center justify-center text-sm text-muted-foreground">
+        로그인 상태를 확인 중입니다...
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex h-screen bg-background">
+      {/* Desktop Sidebar */}
+      <div className="hidden lg:block">
+        <AppSidebar 
+          currentView={currentView}
+          onViewChange={setCurrentView}
+          collapsed={sidebarCollapsed}
+          onToggleCollapse={() => setSidebarCollapsed(!sidebarCollapsed)}
+        />
+      </div>
+
+      {/* Mobile Sidebar */}
+      <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+        <SheetContent side="left" className="p-0 w-64">
+          <AppSidebar 
+            currentView={currentView}
+            onViewChange={handleViewChange}
+            collapsed={false}
+            onToggleCollapse={() => {}}
+          />
+        </SheetContent>
+      </Sheet>
+
+      {/* Main Content */}
+      <div className="flex-1 flex flex-col overflow-hidden">
+        {/* Top Header */}
+        <header className="h-14 sm:h-16 border-b border-border bg-card/50 backdrop-blur-sm flex items-center justify-between px-3 sm:px-6 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* Mobile Menu Button */}
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="lg:hidden h-8 w-8"
+              onClick={() => setMobileMenuOpen(true)}
+            >
+              <Menu className="w-5 h-5" />
+            </Button>
+            
+            <h1 className="text-sm sm:text-lg font-semibold text-foreground truncate">{getViewTitle()}</h1>
+            {currentView === "cohort" && (
+              <Badge variant="secondary" className="text-[10px] sm:text-xs hidden sm:inline-flex">부가 기능</Badge>
+            )}
+          </div>
+          
+          <div className="flex items-center gap-2 sm:gap-4">
+            {/* DB Status - Hidden on mobile */}
+            <div className="hidden md:flex items-center gap-2 text-xs text-muted-foreground">
+              <Database className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">MIMIC-IV 연결</span>
+              <Badge variant="outline" className="text-[10px]">Read-Only</Badge>
+            </div>
+            
+            {/* HIPAA Badge - Hidden on mobile */}
+            <div className="hidden md:flex items-center gap-2 text-xs text-primary">
+              <Shield className="w-3.5 h-3.5" />
+              <span className="hidden lg:inline">HIPAA 준수</span>
+            </div>
+
+            {/* Theme Toggle */}
+            <ThemeToggle />
+
+            {/* Notifications */}
+            <Button variant="ghost" size="icon" className="h-8 w-8 relative">
+              <Bell className="w-4 h-4" />
+              <span className="absolute top-1 right-1 w-2 h-2 rounded-full bg-primary" />
+            </Button>
+
+            {/* User Profile */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="flex items-center gap-2 pl-2 sm:pl-4 border-l border-border rounded-md py-1 pr-1 hover:bg-accent/50 transition-colors"
+                >
+                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                    <span className="text-xs font-medium text-primary">{userInitial}</span>
+                  </div>
+                  <div className="hidden sm:block text-left">
+                    <div className="text-sm font-medium text-foreground">{user.name}</div>
+                    <div className="text-[10px] text-muted-foreground">{user.role}</div>
+                  </div>
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56 p-2">
+                <div className="flex items-center gap-2 px-2 py-1">
+                  <div className="w-8 h-8 rounded-full bg-primary/20 flex items-center justify-center">
+                    <span className="text-xs font-medium text-primary">{userInitial}</span>
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-sm font-medium text-foreground truncate">{user.name}</div>
+                    <div className="text-[10px] text-muted-foreground">{user.role}</div>
+                  </div>
+                </div>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onSelect={handleLogout} className="gap-2">
+                  <LogOut className="w-4 h-4" />
+                  로그아웃
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        </header>
+
+        {/* Content Area */}
+        <main className="flex-1 overflow-auto">
+          {renderView()}
+        </main>
+      </div>
+    </div>
+  )
+}
+

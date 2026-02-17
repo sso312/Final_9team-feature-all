@@ -1,0 +1,300 @@
+{"idx": 1, "question": "Count patients by gender", "expected_sql": "SELECT GENDER, COUNT(*) AS cnt FROM PATIENTS WHERE GENDER IS NOT NULL GROUP BY GENDER ORDER BY cnt DESC", "generated_sql_initial": "SELECT GENDER, COUNT(SUBJECT_ID) AS CNT FROM PATIENTS WHERE GENDER IS NOT NULL GROUP BY GENDER ORDER BY CNT DESC", "generated_sql": "SELECT GENDER, COUNT(SUBJECT_ID) AS CNT FROM PATIENTS WHERE GENDER IS NOT NULL GROUP BY GENDER ORDER BY CNT DESC", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 2, "generated_row_count": 2}}
+{"idx": 2, "question": "Count admissions by admission type", "expected_sql": "SELECT ADMISSION_TYPE, COUNT(*) AS cnt FROM ADMISSIONS WHERE ADMISSION_TYPE IS NOT NULL GROUP BY ADMISSION_TYPE ORDER BY cnt DESC", "generated_sql_initial": "SELECT ADMISSION_TYPE, COUNT(*) AS CNT FROM ADMISSIONS WHERE ADMISSION_TYPE IS NOT NULL GROUP BY ADMISSION_TYPE ORDER BY CNT DESC", "generated_sql": "SELECT ADMISSION_TYPE, COUNT(*) AS CNT FROM ADMISSIONS WHERE ADMISSION_TYPE IS NOT NULL GROUP BY ADMISSION_TYPE ORDER BY CNT DESC", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 9, "generated_row_count": 9}}
+{"idx": 3, "question": "Count admissions by insurance", "expected_sql": "SELECT INSURANCE, COUNT(*) AS cnt FROM ADMISSIONS WHERE INSURANCE IS NOT NULL GROUP BY INSURANCE ORDER BY cnt DESC", "generated_sql_initial": "SELECT * FROM ( SELECT INSURANCE, COUNT(*) AS cnt FROM ADMISSIONS WHERE INSURANCE IS NOT NULL GROUP BY INSURANCE ORDER BY cnt DESC ) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM ( SELECT INSURANCE, COUNT(*) AS cnt FROM ADMISSIONS WHERE INSURANCE IS NOT NULL GROUP BY INSURANCE ORDER BY cnt DESC ) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 5, "generated_row_count": 5}}
+{"idx": 4, "question": "Count admissions by race", "expected_sql": "SELECT RACE, COUNT(*) AS cnt FROM ADMISSIONS WHERE RACE IS NOT NULL GROUP BY RACE ORDER BY cnt DESC", "generated_sql_initial": "SELECT RACE, COUNT(*) AS CNT FROM ADMISSIONS WHERE RACE IS NOT NULL GROUP BY RACE ORDER BY CNT DESC", "generated_sql": "SELECT RACE, COUNT(*) AS CNT FROM ADMISSIONS WHERE RACE IS NOT NULL GROUP BY RACE ORDER BY CNT DESC", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 33, "generated_row_count": 33}}
+{"idx": 5, "question": "Count admissions by marital status", "expected_sql": "SELECT MARITAL_STATUS, COUNT(*) AS cnt FROM ADMISSIONS WHERE MARITAL_STATUS IS NOT NULL GROUP BY MARITAL_STATUS ORDER BY cnt DESC", "generated_sql_initial": "SELECT * FROM (SELECT MARITAL_STATUS, COUNT(*) AS CNT FROM ADMISSIONS WHERE MARITAL_STATUS IS NOT NULL GROUP BY MARITAL_STATUS ORDER BY CNT DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT MARITAL_STATUS, COUNT(*) AS CNT FROM ADMISSIONS WHERE MARITAL_STATUS IS NOT NULL GROUP BY MARITAL_STATUS ORDER BY CNT DESC) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 4, "generated_row_count": 4}}
+{"idx": 6, "question": "Count admissions with hospital expire flag", "expected_sql": "SELECT COUNT(*) AS cnt FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG = 1", "generated_sql_initial": "SELECT COUNT(*) AS CNT FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG = 1", "generated_sql": "SELECT COUNT(*) AS CNT FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG = 1", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 1, "generated_row_count": 1}}
+{"idx": 7, "question": "Count admissions with ED registration time", "expected_sql": "SELECT COUNT(*) AS cnt FROM ADMISSIONS WHERE EDREGTIME IS NOT NULL", "generated_sql_initial": "SELECT COUNT(*) AS CNT FROM ADMISSIONS WHERE EDREGTIME IS NOT NULL", "generated_sql": "SELECT COUNT(*) AS CNT FROM ADMISSIONS WHERE EDREGTIME IS NOT NULL", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 1, "generated_row_count": 1}}
+{"idx": 8, "question": "Average admission length of stay in days", "expected_sql": "SELECT AVG(DISCHTIME - ADMITTIME) AS avg_los_days FROM ADMISSIONS WHERE DISCHTIME IS NOT NULL AND ADMITTIME IS NOT NULL", "generated_sql_initial": "SELECT AVG((CAST(DISCHTIME AS DATE) - CAST(ADMITTIME AS DATE)) * 24) / 24 AS avg_length_of_stay_days FROM ADMISSIONS", "generated_sql": "SELECT AVG((CAST(DISCHTIME AS DATE) - CAST(ADMITTIME AS DATE)) * 24) / 24 AS avg_length_of_stay_days FROM ADMISSIONS", "expected_error": "ORA-00932: \uc77c\uad00\uc131 \uc5c6\ub294 \ub370\uc774\ud130 \uc720\ud615: NUMBER\uc774(\uac00) \ud544\uc694\ud558\uc9c0\ub9cc INTERVAL DAY TO SECOND\uc784\n\ub3c4\uc6c0\ub9d0: https://docs.oracle.com/error-help/db/ora-00932/", "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "exec_error"}
+{"idx": 9, "question": "Count ICU stays with LOS >= 1 day", "expected_sql": "SELECT COUNT(*) AS cnt FROM ICUSTAYS WHERE LOS >= 1", "generated_sql_initial": "SELECT COUNT(*) AS CNT FROM ICUSTAYS WHERE LOS >= 1", "generated_sql": "SELECT COUNT(*) AS CNT FROM ICUSTAYS WHERE LOS >= 1", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 1, "generated_row_count": 1}}
+{"idx": 10, "question": "Count transfers by careunit", "expected_sql": "SELECT CAREUNIT, COUNT(*) AS cnt FROM TRANSFERS WHERE CAREUNIT IS NOT NULL GROUP BY CAREUNIT ORDER BY cnt DESC", "generated_sql_initial": "SELECT * FROM ( SELECT CAREUNIT, COUNT(*) AS cnt FROM TRANSFERS WHERE CAREUNIT IS NOT NULL GROUP BY CAREUNIT ORDER BY cnt DESC ) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM ( SELECT CAREUNIT, COUNT(*) AS cnt FROM TRANSFERS WHERE CAREUNIT IS NOT NULL GROUP BY CAREUNIT ORDER BY cnt DESC ) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "mismatch", "compare": {"same_cols": true, "same_rows": false, "alias_equivalent": false, "subset_rows": false, "expected_row_count": 46, "generated_row_count": 10}}
+{"idx": 11, "question": "Count transfers by event type", "expected_sql": "SELECT EVENTTYPE, COUNT(*) AS cnt FROM TRANSFERS WHERE EVENTTYPE IS NOT NULL GROUP BY EVENTTYPE ORDER BY cnt DESC", "generated_sql_initial": "SELECT EVENTTYPE, COUNT(*) AS cnt FROM TRANSFERS WHERE EVENTTYPE IS NOT NULL GROUP BY EVENTTYPE ORDER BY cnt DESC", "generated_sql": "SELECT EVENTTYPE, COUNT(*) AS cnt FROM TRANSFERS WHERE EVENTTYPE IS NOT NULL GROUP BY EVENTTYPE ORDER BY cnt DESC", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 4, "generated_row_count": 4}}
+{"idx": 12, "question": "Average transfer duration in days", "expected_sql": "SELECT AVG(OUTTIME - INTIME) AS avg_transfer_days FROM TRANSFERS WHERE OUTTIME IS NOT NULL AND INTIME IS NOT NULL", "generated_sql_initial": "SELECT AVG((CAST(DISCHTIME AS DATE) - CAST(ADMITTIME AS DATE))) AS avg_transfer_duration_days FROM ADMISSIONS", "generated_sql": "SELECT AVG((CAST(DISCHTIME AS DATE) - CAST(ADMITTIME AS DATE))) AS avg_transfer_duration_days FROM ADMISSIONS", "expected_error": "ORA-00932: \uc77c\uad00\uc131 \uc5c6\ub294 \ub370\uc774\ud130 \uc720\ud615: NUMBER\uc774(\uac00) \ud544\uc694\ud558\uc9c0\ub9cc INTERVAL DAY TO SECOND\uc784\n\ub3c4\uc6c0\ub9d0: https://docs.oracle.com/error-help/db/ora-00932/", "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "exec_error"}
+{"idx": 13, "question": "Top 10 chart event ITEMID by count", "expected_sql": "SELECT * FROM (SELECT ITEMID, COUNT(*) AS cnt FROM CHARTEVENTS WHERE ITEMID IS NOT NULL GROUP BY ITEMID ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql_initial": "SELECT * FROM (SELECT ITEMID, COUNT(*) AS cnt FROM CHARTEVENTS WHERE ITEMID IS NOT NULL GROUP BY ITEMID ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT ITEMID, COUNT(*) AS cnt FROM (SELECT * FROM CHARTEVENTS WHERE ROWNUM <= 1000) WHERE ITEMID IS NOT NULL GROUP BY ITEMID ORDER BY cnt DESC) WHERE ROWNUM <= 10", "expected_error": "DPY-4024: call timeout of 30000 ms exceeded\nDPI-1067: call timeout of 30000 ms exceeded with ORA-03156\nORA-03156: OCI \ud638\ucd9c \uc2dc\uac04\uc774 \ucd08\uacfc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\ub3c4\uc6c0\ub9d0: https://docs.oracle.com/error-help/db/ora-03156/", "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 2, "status": "exec_error"}
+{"idx": 14, "question": "Average lab numeric value by ITEMID", "expected_sql": "SELECT ITEMID, AVG(VALUENUM) AS avg_value FROM LABEVENTS WHERE ITEMID IS NOT NULL AND VALUENUM IS NOT NULL GROUP BY ITEMID", "generated_sql_initial": "SELECT ITEMID, AVG(VALUENUM) AS average_value FROM LABEVENTS WHERE ITEMID IS NOT NULL AND VALUENUM IS NOT NULL GROUP BY ITEMID", "generated_sql": "SELECT ITEMID, AVG(VALUENUM) AS average_value FROM (SELECT * FROM LABEVENTS WHERE ROWNUM <= 1000) WHERE ITEMID IS NOT NULL AND VALUENUM IS NOT NULL GROUP BY ITEMID", "expected_error": "DPY-4024: call timeout of 30000 ms exceeded\nDPI-1067: call timeout of 30000 ms exceeded with ORA-03156\nORA-03156: OCI \ud638\ucd9c \uc2dc\uac04\uc774 \ucd08\uacfc\ub418\uc5c8\uc2b5\ub2c8\ub2e4.\n\ub3c4\uc6c0\ub9d0: https://docs.oracle.com/error-help/db/ora-03156/", "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 2, "status": "exec_error"}
+{"idx": 15, "question": "Count prescriptions by drug type", "expected_sql": "SELECT DRUG_TYPE, COUNT(*) AS cnt FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL GROUP BY DRUG_TYPE ORDER BY cnt DESC", "generated_sql_initial": "SELECT * FROM (SELECT DRUG_TYPE, COUNT(*) AS CNT FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL GROUP BY DRUG_TYPE ORDER BY CNT DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT DRUG_TYPE, COUNT(*) AS CNT FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL GROUP BY DRUG_TYPE ORDER BY CNT DESC) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 3, "generated_row_count": 3}}
+{"idx": 16, "question": "Top 10 drugs by count", "expected_sql": "SELECT * FROM (SELECT DRUG, COUNT(*) AS cnt FROM PRESCRIPTIONS WHERE DRUG IS NOT NULL GROUP BY DRUG ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql_initial": "SELECT * FROM (SELECT DRUG, COUNT(*) AS cnt FROM PRESCRIPTIONS WHERE DRUG IS NOT NULL GROUP BY DRUG ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT DRUG, COUNT(*) AS cnt FROM PRESCRIPTIONS WHERE DRUG IS NOT NULL GROUP BY DRUG ORDER BY cnt DESC) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 10, "generated_row_count": 10}}
+{"idx": 17, "question": "Count prescriptions by formulation", "expected_sql": "SELECT FORM_RX, COUNT(*) AS cnt FROM PRESCRIPTIONS WHERE FORM_RX IS NOT NULL GROUP BY FORM_RX ORDER BY cnt DESC", "generated_sql_initial": "SELECT * FROM (SELECT FORM_RX, COUNT(*) AS CNT FROM PRESCRIPTIONS WHERE FORM_RX IS NOT NULL GROUP BY FORM_RX ORDER BY CNT DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT FORM_RX, COUNT(*) AS CNT FROM PRESCRIPTIONS WHERE FORM_RX IS NOT NULL GROUP BY FORM_RX ORDER BY CNT DESC) WHERE ROWNUM <= 10", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "mismatch", "compare": {"same_cols": true, "same_rows": false, "alias_equivalent": false, "subset_rows": false, "expected_row_count": 63, "generated_row_count": 10}}
+{"idx": 18, "question": "Average doses per 24 hours by drug type", "expected_sql": "SELECT DRUG_TYPE, AVG(DOSES_PER_24_HRS) AS avg_doses FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL AND DOSES_PER_24_HRS IS NOT NULL GROUP BY DRUG_TYPE", "generated_sql_initial": "SELECT DRUG_TYPE, AVG(DOSES_PER_24_HRS) AS avg_doses FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL AND DOSES_PER_24_HRS IS NOT NULL GROUP BY DRUG_TYPE", "generated_sql": "SELECT DRUG_TYPE, AVG(DOSES_PER_24_HRS) AS avg_doses FROM PRESCRIPTIONS WHERE DRUG_TYPE IS NOT NULL AND DOSES_PER_24_HRS IS NOT NULL GROUP BY DRUG_TYPE", "expected_error": null, "generated_error": null, "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "match", "compare": {"same_cols": true, "same_rows": true, "alias_equivalent": true, "subset_rows": false, "expected_row_count": 3, "generated_row_count": 3}}
+{"idx": 19, "question": "Top 10 medications in EMAR by count", "expected_sql": "SELECT * FROM (SELECT MEDICATION, COUNT(*) AS cnt FROM EMAR WHERE MEDICATION IS NOT NULL GROUP BY MEDICATION ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql_initial": "SELECT * FROM (SELECT MEDICATION, COUNT(*) AS cnt FROM EMAR WHERE MEDICATION IS NOT NULL GROUP BY MEDICATION ORDER BY cnt DESC) WHERE ROWNUM <= 10", "generated_sql": "SELECT * FROM (SELECT MEDICATION, COUNT(*) AS cnt FROM EMAR WHERE MEDICATION IS NOT NULL GROUP BY MEDICATION ORDER BY cnt DESC) WHERE ROWNUM <= 10", "expected_error": "Budget limit exceeded", "generated_error": "Budget limit exceeded", "execution_mode": "service_pipeline", "repair_attempts": 0, "status": "exec_error"}
+{"idx": 20, "question": "Count EMAR detail by administration type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 21, "question": "Top 10 EMAR event texts by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 22, "question": "Top 10 input events by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 23, "question": "Average input amount by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 24, "question": "Average output value by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 25, "question": "Count diagnoses by ICD version", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 26, "question": "Top 10 diagnosis codes by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 27, "question": "Top 10 diagnosis titles by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 28, "question": "Count procedures by ICD version", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 29, "question": "Top 10 procedure codes by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 30, "question": "Top 10 procedure titles by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 31, "question": "Average number of diagnoses per admission", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 32, "question": "Average number of procedures per admission", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 33, "question": "Count admissions with any diagnosis code", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 34, "question": "Count admissions with any procedure code", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 35, "question": "Count admissions by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 36, "question": "Average anchor age by admission type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 37, "question": "Count ICU stays by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 38, "question": "Count lab events by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 39, "question": "Count chart events by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 40, "question": "Count prescriptions by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 41, "question": "Count procedures by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 42, "question": "Count diagnoses by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 43, "question": "Count transfers by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 44, "question": "Count services by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 45, "question": "Transfer counts by care unit", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 46, "question": "\uc785\uc6d0\ubcc4\ub85c \ubcd1\uc6d0 \ub0b4 \uc0ac\ub9dd \uc5ec\ubd80\ub97c \ubf51\uc544\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 47, "question": "\uc9c4\ub2e8 \ucf54\ub4dc\uac00 \uc5b4\ub5a4 \uccb4\uacc4(\ubc84\uc804)\ub85c \uae30\ub85d\ub410\ub294\uc9c0(\uc608: ICD-9/ICD-10) \ube44\uc911\uc744 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 48, "question": "\uc785\uc6d0 \uc911 \ucc98\ubc29(prescriptions)\uc5d0\uc11c \ud2b9\uc815 \ud56d\uc0dd\uc81c(\uc608: piperacillin-tazobactam)\uac00 \uba87 \ubc88 \uc8fc\ubb38\ub410\ub294\uc9c0 \uc785\uc6d0\ubcc4\ub85c \uc138\uc5b4\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 49, "question": "Show yearly counts of hemodialysis catheter insertion events.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 50, "question": "\uc785\uc6d0 \uc911 \ub178\ub974\uc5d0\ud53c\ub124\ud504\ub9b0 \ucc98\ubc29\uc774 \uc788\uc5c8\ub358 \uc785\uc6d0\uc774 \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 51, "question": "I have an 86-year-old man. Among males 81-91, what's the SD of distinct ECG/telemetry procedure codes per patient during hospitalization?", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 52, "question": "\uc785\uc6d0 \uc911\uc5d0 \ub0b4\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 53, "question": "\ud478\ub85c\uc138\ubbf8\ub4dc \uc0ac\uc6a9\ub7c9 \uc0ac\ubd84\uc704\uc218(Q1-Q4)\ubcc4 \ubcd1\uc6d0 \uc0ac\ub9dd\ub960\uc744 \ube44\uad50\ud574\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 54, "question": "I have a 46-year-old female. Among females 41-51, what is the standard deviation of distinct CABG procedures per patient?", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 55, "question": "Compare AKI diagnosis rate by quartile (Q1-Q4) of loop diuretics usage, such as furosemide.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 56, "question": "ICU \uccab \ubcd1\ub3d9\ubcc4 \uac74\uc218\ub97c \ubcf4\uc5ec\uc918", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 57, "question": "Top 10 stays by total output value", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 58, "question": "Count medication administrations by medication name", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 59, "question": "Top 10 procedure titles", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 60, "question": "\uc785\uc6d0 \uc911\uc5d0 \uc774\ube44\uc778\ud6c4\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 61, "question": "\uc785\uc6d0 \uc911\uc5d0 \uc2e0\uacbd\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 62, "question": "\ud658\uc790\uac00 \uc5b4\ub514\uc5d0\uc11c/\uc5b4\ub5a4 \uacbd\ub85c\ub85c \uc785\uc6d0\ud588\ub294\uc9c0(\uc785\uc6d0 \uacbd\ub85c)\ubcc4\ub85c \uc785\uc6d0 \uac74\uc218\ub97c \uc138\uace0, \ub9ce\uc740 \uc21c\uc73c\ub85c 20\uac1c \ubcf4\uc5ec\uc918", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 63, "question": "Top 10 lab test labels by frequency", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 64, "question": "\uc785\uc6d0 \uc911 \ubcd1\ub3d9 \uc774\ub3d9\uc774 \ucd1d \uba87 \ubc88 \uc788\uc5c8\ub294\uc9c0 \uc785\uc6d0\ubcc4\ub85c \uacc4\uc0b0\ud574\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 65, "question": "\ud2b9\uc815 \uc9c4\ub2e8\ucf54\ub4dc\uac00 \uc788\ub294 \uc785\uc6d0\ub9cc \uace8\ub77c\uc11c \ucf54\ud638\ud2b8\ub97c \ub9cc\ub4e4\uace0 \uc2f6\uc5b4(\uc608: I50% \uc2ec\ubd80\uc804).", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 66, "question": "Medication administrations with dose given", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 67, "question": "\uc785\uc6d0 \uc911 \uc0ac\ub9dd\ud55c \ud658\uc790\ub294 \uc0ac\ub9dd \uc2dc\uc810(deathtime)\ub3c4 \uac19\uc774 \ud3ec\ud568\ud574\uc11c \ubf51\uc544\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 68, "question": "\uc785\uc6d0 \uc720\ud615(\uc751\uae09/\uc608\uc57d/\uae34\uae09 \ub4f1)\ubcc4\ub85c \ubcd1\uc6d0 \uc0ac\ub9dd\ub960\uc774 \uc5b4\ub5bb\uac8c \ub2e4\ub978\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 69, "question": "\uc911\ud658\uc790\uc2e4 \uc785\uc6d0 \uae30\uac04\ub3d9\uc548 norepinephrine\uc774 \uc5b8\uc81c\ubd80\ud130 \uc5b8\uc81c\uae4c\uc9c0 \uc5b4\ub5a4 \uc18d\ub3c4\ub85c \ub4e4\uc5b4\uac14\ub294\uc9c0(\uc2dc\uc791/\uc885\ub8cc/\uc18d\ub3c4) \ud0c0\uc784\ub77c\uc778 \ud615\ud0dc\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 70, "question": "\uc131\uc778 \ud658\uc790\ub9cc \ub300\uc0c1\uc73c\ub85c \ud574\uc11c, \ud658\uc790\ub9c8\ub2e4 \uccab \ubc88\uc9f8 \uc785\uc6d0 \uae30\ub85d\ub9cc \ub0a8\uaca8\uc11c \ucf54\ud638\ud2b8\ub97c \ub9cc\ub4e4\uc5b4\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 71, "question": "Top 10 stays by total input amount", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 72, "question": "\uc785\uc6d0 \uc911 \ud478\ub85c\uc138\ubbf8\ub4dc \ucc98\ubc29\uc774 \uc788\uc5c8\ub358 \uc785\uc6d0\uc774 \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 73, "question": "\ud608\uc561\ud22c\uc11d catheter \uc0bd\uc785 \uac74\uc218\ub97c \uc5f0\ub3c4\ubcc4\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 74, "question": "\ub9cc\uc131 \uc2e0\ubd80\uc804(N18\ub85c \uc2dc\uc791) \uc9c4\ub2e8\uc774 \uc788\ub294 \uc785\uc6d0\uc774 \uc6d4\ubcc4\ub85c \uc5bc\ub9c8\ub098 \uc788\uc5c8\ub294\uc9c0 \uc54c\ub824\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 75, "question": "Show sample ADMISSIONS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 76, "question": "Count rows in ADMISSIONS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 77, "question": "List distinct values of SUBJECT_ID in ADMISSIONS (sample)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 78, "question": "Show sample CAREGIVER rows with CAREGIVER_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 79, "question": "Count rows in CAREGIVER (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 80, "question": "List distinct values of CAREGIVER_ID in CAREGIVER (sample)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 81, "question": "Show sample CHARTEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 82, "question": "Count rows in CHARTEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 83, "question": "List distinct values of SUBJECT_ID in CHARTEVENTS (sample)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 84, "question": "Show sample DATETIMEEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 85, "question": "Count rows in DATETIMEEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 86, "question": "List distinct values of SUBJECT_ID in DATETIMEEVENTS (sample)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 87, "question": "Show sample DIAGNOSES_ICD rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 88, "question": "Count rows in DIAGNOSES_ICD (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 89, "question": "Show sample D_ICD_DIAGNOSES rows with ICD_CODE and ICD_VERSION", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 90, "question": "Count rows in D_ICD_DIAGNOSES (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 91, "question": "Show sample D_ICD_PROCEDURES rows with ICD_CODE and ICD_VERSION", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 92, "question": "Count rows in D_ICD_PROCEDURES (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 93, "question": "Show sample D_ITEMS rows with ITEMID and LABEL", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 94, "question": "Count rows in D_ITEMS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 95, "question": "Show sample D_LABITEMS rows with ITEMID and LABEL", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 96, "question": "Count rows in D_LABITEMS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 97, "question": "Show sample EMAR rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 98, "question": "Count rows in EMAR (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 99, "question": "Show sample EMAR_DETAIL rows with SUBJECT_ID and EMAR_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 100, "question": "Count rows in EMAR_DETAIL (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 101, "question": "Show sample ICUSTAYS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 102, "question": "Count rows in ICUSTAYS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 103, "question": "Show sample INGREDIENTEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 104, "question": "Count rows in INGREDIENTEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 105, "question": "Show sample INPUTEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 106, "question": "Count rows in INPUTEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 107, "question": "Show sample LABEVENTS rows with LABEVENT_ID and SUBJECT_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 108, "question": "Count rows in LABEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 109, "question": "Show sample MICROBIOLOGYEVENTS rows with MICROEVENT_ID and SUBJECT_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 110, "question": "Count rows in MICROBIOLOGYEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 111, "question": "Show sample OUTPUTEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 112, "question": "Count rows in OUTPUTEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 113, "question": "Show sample PATIENTS rows with SUBJECT_ID and GENDER", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 114, "question": "Count rows in PATIENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 115, "question": "Show sample POE rows with POE_ID and POE_SEQ", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 116, "question": "Count rows in POE (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 117, "question": "Show sample PRESCRIPTIONS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 118, "question": "Count rows in PRESCRIPTIONS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 119, "question": "Show sample PROCEDUREEVENTS rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 120, "question": "Count rows in PROCEDUREEVENTS (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 121, "question": "Show sample PROCEDURES_ICD rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 122, "question": "Count rows in PROCEDURES_ICD (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 123, "question": "Show sample SERVICES rows with SUBJECT_ID and HADM_ID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 124, "question": "Count rows in SERVICES (sampled)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 125, "question": "Count patients by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 126, "question": "Count admissions by admission type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 127, "question": "Count admissions by insurance (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 128, "question": "Count admissions by race (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 129, "question": "Count admissions by marital status (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 130, "question": "Count admissions with hospital expire flag (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 131, "question": "Count admissions with ED registration time (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 132, "question": "Average admission length of stay in days (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 133, "question": "Count ICU stays with LOS >= 1 day (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 134, "question": "Count transfers by careunit (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 135, "question": "Count transfers by event type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 136, "question": "Average transfer duration in days (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 137, "question": "Top 10 chart event ITEMID by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 138, "question": "Average lab numeric value by ITEMID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 139, "question": "Count prescriptions by drug type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 140, "question": "Top 10 drugs by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 141, "question": "Count prescriptions by formulation (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 142, "question": "Average doses per 24 hours by drug type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 143, "question": "Top 10 medications in EMAR by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 144, "question": "Count EMAR detail by administration type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 145, "question": "Top 10 EMAR event texts by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 146, "question": "Top 10 input events by ITEMID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 147, "question": "Average input amount by ITEMID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 148, "question": "Average output value by ITEMID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 149, "question": "Count diagnoses by ICD version (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 150, "question": "Top 10 diagnosis codes by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 151, "question": "Top 10 diagnosis titles by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 152, "question": "Count procedures by ICD version (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 153, "question": "Top 10 procedure codes by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 154, "question": "Top 10 procedure titles by count (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 155, "question": "Average number of diagnoses per admission (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 156, "question": "Average number of procedures per admission (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 157, "question": "Count admissions with any diagnosis code (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 158, "question": "Count admissions with any procedure code (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 159, "question": "Count admissions by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 160, "question": "Average anchor age by admission type (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 161, "question": "Count ICU stays by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 162, "question": "Count lab events by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 163, "question": "Count chart events by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 164, "question": "Count prescriptions by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 165, "question": "Count procedures by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 166, "question": "Count diagnoses by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 167, "question": "Count transfers by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 168, "question": "Count services by gender (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 169, "question": "Transfer counts by care unit (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 170, "question": "\uc785\uc6d0\ubcc4\ub85c \ubcd1\uc6d0 \ub0b4 \uc0ac\ub9dd \uc5ec\ubd80\ub97c \ubf51\uc544\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 171, "question": "\uc9c4\ub2e8 \ucf54\ub4dc\uac00 \uc5b4\ub5a4 \uccb4\uacc4(\ubc84\uc804)\ub85c \uae30\ub85d\ub410\ub294\uc9c0(\uc608: ICD-9/ICD-10) \ube44\uc911\uc744 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 172, "question": "\uc785\uc6d0 \uc911 \ucc98\ubc29(prescriptions)\uc5d0\uc11c \ud2b9\uc815 \ud56d\uc0dd\uc81c(\uc608: piperacillin-tazobactam)\uac00 \uba87 \ubc88 \uc8fc\ubb38\ub410\ub294\uc9c0 \uc785\uc6d0\ubcc4\ub85c \uc138\uc5b4\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 173, "question": "Show yearly counts of hemodialysis catheter insertion events. (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 174, "question": "\uc785\uc6d0 \uc911 \ub178\ub974\uc5d0\ud53c\ub124\ud504\ub9b0 \ucc98\ubc29\uc774 \uc788\uc5c8\ub358 \uc785\uc6d0\uc774 \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 175, "question": "I have an 86-year-old man. Among males 81-91, what's the SD of distinct ECG/telemetry procedure codes per patient during hospitalization? (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 176, "question": "\uc785\uc6d0 \uc911\uc5d0 \ub0b4\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 177, "question": "\ud478\ub85c\uc138\ubbf8\ub4dc \uc0ac\uc6a9\ub7c9 \uc0ac\ubd84\uc704\uc218(Q1-Q4)\ubcc4 \ubcd1\uc6d0 \uc0ac\ub9dd\ub960\uc744 \ube44\uad50\ud574\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 178, "question": "I have a 46-year-old female. Among females 41-51, what is the standard deviation of distinct CABG procedures per patient? (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 179, "question": "Compare AKI diagnosis rate by quartile (Q1-Q4) of loop diuretics usage, such as furosemide. (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 180, "question": "ICU \uccab \ubcd1\ub3d9\ubcc4 \uac74\uc218\ub97c \ubcf4\uc5ec\uc918 (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 181, "question": "Top 10 stays by total output value (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 182, "question": "Count medication administrations by medication name (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 183, "question": "Top 10 procedure titles (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 184, "question": "\uc785\uc6d0 \uc911\uc5d0 \uc774\ube44\uc778\ud6c4\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 185, "question": "\uc785\uc6d0 \uc911\uc5d0 \uc2e0\uacbd\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 186, "question": "\ud658\uc790\uac00 \uc5b4\ub514\uc5d0\uc11c/\uc5b4\ub5a4 \uacbd\ub85c\ub85c \uc785\uc6d0\ud588\ub294\uc9c0(\uc785\uc6d0 \uacbd\ub85c)\ubcc4\ub85c \uc785\uc6d0 \uac74\uc218\ub97c \uc138\uace0, \ub9ce\uc740 \uc21c\uc73c\ub85c 20\uac1c \ubcf4\uc5ec\uc918 (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 187, "question": "Top 10 lab test labels by frequency (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 188, "question": "\uc785\uc6d0 \uc911 \ubcd1\ub3d9 \uc774\ub3d9\uc774 \ucd1d \uba87 \ubc88 \uc788\uc5c8\ub294\uc9c0 \uc785\uc6d0\ubcc4\ub85c \uacc4\uc0b0\ud574\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 189, "question": "\ud2b9\uc815 \uc9c4\ub2e8\ucf54\ub4dc\uac00 \uc788\ub294 \uc785\uc6d0\ub9cc \uace8\ub77c\uc11c \ucf54\ud638\ud2b8\ub97c \ub9cc\ub4e4\uace0 \uc2f6\uc5b4(\uc608: I50% \uc2ec\ubd80\uc804). (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 190, "question": "Medication administrations with dose given (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 191, "question": "\uc785\uc6d0 \uc911 \uc0ac\ub9dd\ud55c \ud658\uc790\ub294 \uc0ac\ub9dd \uc2dc\uc810(deathtime)\ub3c4 \uac19\uc774 \ud3ec\ud568\ud574\uc11c \ubf51\uc544\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 192, "question": "\uc785\uc6d0 \uc720\ud615(\uc751\uae09/\uc608\uc57d/\uae34\uae09 \ub4f1)\ubcc4\ub85c \ubcd1\uc6d0 \uc0ac\ub9dd\ub960\uc774 \uc5b4\ub5bb\uac8c \ub2e4\ub978\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 193, "question": "\uc911\ud658\uc790\uc2e4 \uc785\uc6d0 \uae30\uac04\ub3d9\uc548 norepinephrine\uc774 \uc5b8\uc81c\ubd80\ud130 \uc5b8\uc81c\uae4c\uc9c0 \uc5b4\ub5a4 \uc18d\ub3c4\ub85c \ub4e4\uc5b4\uac14\ub294\uc9c0(\uc2dc\uc791/\uc885\ub8cc/\uc18d\ub3c4) \ud0c0\uc784\ub77c\uc778 \ud615\ud0dc\ub85c \ubcf4\uc5ec\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 194, "question": "\uc131\uc778 \ud658\uc790\ub9cc \ub300\uc0c1\uc73c\ub85c \ud574\uc11c, \ud658\uc790\ub9c8\ub2e4 \uccab \ubc88\uc9f8 \uc785\uc6d0 \uae30\ub85d\ub9cc \ub0a8\uaca8\uc11c \ucf54\ud638\ud2b8\ub97c \ub9cc\ub4e4\uc5b4\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 195, "question": "Top 10 stays by total input amount (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 196, "question": "\uc785\uc6d0 \uc911 \ud478\ub85c\uc138\ubbf8\ub4dc \ucc98\ubc29\uc774 \uc788\uc5c8\ub358 \uc785\uc6d0\uc774 \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 197, "question": "\ud608\uc561\ud22c\uc11d catheter \uc0bd\uc785 \uac74\uc218\ub97c \uc5f0\ub3c4\ubcc4\ub85c \ubcf4\uc5ec\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 198, "question": "\ub9cc\uc131 \uc2e0\ubd80\uc804(N18\ub85c \uc2dc\uc791) \uc9c4\ub2e8\uc774 \uc788\ub294 \uc785\uc6d0\uc774 \uc6d4\ubcc4\ub85c \uc5bc\ub9c8\ub098 \uc788\uc5c8\ub294\uc9c0 \uc54c\ub824\uc918. (\ubcc0\ud615 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 199, "question": "Show sample ADMISSIONS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 200, "question": "Count rows in ADMISSIONS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 201, "question": "List distinct values of SUBJECT_ID in ADMISSIONS (sample) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 202, "question": "Show sample CAREGIVER rows with CAREGIVER_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 203, "question": "Count rows in CAREGIVER (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 204, "question": "List distinct values of CAREGIVER_ID in CAREGIVER (sample) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 205, "question": "Show sample CHARTEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 206, "question": "Count rows in CHARTEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 207, "question": "List distinct values of SUBJECT_ID in CHARTEVENTS (sample) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 208, "question": "Show sample DATETIMEEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 209, "question": "Count rows in DATETIMEEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 210, "question": "List distinct values of SUBJECT_ID in DATETIMEEVENTS (sample) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 211, "question": "Show sample DIAGNOSES_ICD rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 212, "question": "Count rows in DIAGNOSES_ICD (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 213, "question": "Show sample D_ICD_DIAGNOSES rows with ICD_CODE and ICD_VERSION (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 214, "question": "Count rows in D_ICD_DIAGNOSES (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 215, "question": "Show sample D_ICD_PROCEDURES rows with ICD_CODE and ICD_VERSION (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 216, "question": "Count rows in D_ICD_PROCEDURES (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 217, "question": "Show sample D_ITEMS rows with ITEMID and LABEL (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 218, "question": "Count rows in D_ITEMS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 219, "question": "Show sample D_LABITEMS rows with ITEMID and LABEL (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 220, "question": "Count rows in D_LABITEMS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 221, "question": "Show sample EMAR rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 222, "question": "Count rows in EMAR (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 223, "question": "Show sample EMAR_DETAIL rows with SUBJECT_ID and EMAR_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 224, "question": "Count rows in EMAR_DETAIL (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 225, "question": "Show sample ICUSTAYS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 226, "question": "Count rows in ICUSTAYS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 227, "question": "Show sample INGREDIENTEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 228, "question": "Count rows in INGREDIENTEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 229, "question": "Show sample INPUTEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 230, "question": "Count rows in INPUTEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 231, "question": "Show sample LABEVENTS rows with LABEVENT_ID and SUBJECT_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 232, "question": "Count rows in LABEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 233, "question": "Show sample MICROBIOLOGYEVENTS rows with MICROEVENT_ID and SUBJECT_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 234, "question": "Count rows in MICROBIOLOGYEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 235, "question": "Show sample OUTPUTEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 236, "question": "Count rows in OUTPUTEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 237, "question": "Show sample PATIENTS rows with SUBJECT_ID and GENDER (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 238, "question": "Count rows in PATIENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 239, "question": "Show sample POE rows with POE_ID and POE_SEQ (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 240, "question": "Count rows in POE (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 241, "question": "Show sample PRESCRIPTIONS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 242, "question": "Count rows in PRESCRIPTIONS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 243, "question": "Show sample PROCEDUREEVENTS rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 244, "question": "Count rows in PROCEDUREEVENTS (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 245, "question": "Show sample PROCEDURES_ICD rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 246, "question": "Count rows in PROCEDURES_ICD (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 247, "question": "Show sample SERVICES rows with SUBJECT_ID and HADM_ID (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 248, "question": "Count rows in SERVICES (sampled) (variant 1)", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 249, "question": "Please answer: Count patients by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 250, "question": "Please answer: Count admissions by admission type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 251, "question": "Please answer: Count admissions by insurance", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 252, "question": "Please answer: Count admissions by race", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 253, "question": "Please answer: Count admissions by marital status", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 254, "question": "Please answer: Count admissions with hospital expire flag", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 255, "question": "Please answer: Count admissions with ED registration time", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 256, "question": "Please answer: Average admission length of stay in days", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 257, "question": "Please answer: Count ICU stays with LOS >= 1 day", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 258, "question": "Please answer: Count transfers by careunit", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 259, "question": "Please answer: Count transfers by event type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 260, "question": "Please answer: Average transfer duration in days", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 261, "question": "Please answer: Top 10 chart event ITEMID by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 262, "question": "Please answer: Average lab numeric value by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 263, "question": "Please answer: Count prescriptions by drug type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 264, "question": "Please answer: Top 10 drugs by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 265, "question": "Please answer: Count prescriptions by formulation", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 266, "question": "Please answer: Average doses per 24 hours by drug type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 267, "question": "Please answer: Top 10 medications in EMAR by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 268, "question": "Please answer: Count EMAR detail by administration type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 269, "question": "Please answer: Top 10 EMAR event texts by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 270, "question": "Please answer: Top 10 input events by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 271, "question": "Please answer: Average input amount by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 272, "question": "Please answer: Average output value by ITEMID", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 273, "question": "Please answer: Count diagnoses by ICD version", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 274, "question": "Please answer: Top 10 diagnosis codes by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 275, "question": "Please answer: Top 10 diagnosis titles by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 276, "question": "Please answer: Count procedures by ICD version", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 277, "question": "Please answer: Top 10 procedure codes by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 278, "question": "Please answer: Top 10 procedure titles by count", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 279, "question": "Please answer: Average number of diagnoses per admission", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 280, "question": "Please answer: Average number of procedures per admission", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 281, "question": "Please answer: Count admissions with any diagnosis code", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 282, "question": "Please answer: Count admissions with any procedure code", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 283, "question": "Please answer: Count admissions by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 284, "question": "Please answer: Average anchor age by admission type", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 285, "question": "Please answer: Count ICU stays by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 286, "question": "Please answer: Count lab events by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 287, "question": "Please answer: Count chart events by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 288, "question": "Please answer: Count prescriptions by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 289, "question": "Please answer: Count procedures by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 290, "question": "Please answer: Count diagnoses by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 291, "question": "Please answer: Count transfers by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 292, "question": "Please answer: Count services by gender", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 293, "question": "Please answer: Transfer counts by care unit", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 294, "question": "\uc785\uc6d0\ubcc4\ub85c \ubcd1\uc6d0 \ub0b4 \uc0ac\ub9dd \uc5ec\ubd80\ub97c \ubf51\uc544\uc918. \uacb0\uacfc\ub97c \ud45c\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 295, "question": "\uc9c4\ub2e8 \ucf54\ub4dc\uac00 \uc5b4\ub5a4 \uccb4\uacc4(\ubc84\uc804)\ub85c \uae30\ub85d\ub410\ub294\uc9c0(\uc608: ICD-9/ICD-10) \ube44\uc911\uc744 \uc54c\ub824\uc918. \uacb0\uacfc\ub97c \ud45c\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 296, "question": "\uc785\uc6d0 \uc911 \ucc98\ubc29(prescriptions)\uc5d0\uc11c \ud2b9\uc815 \ud56d\uc0dd\uc81c(\uc608: piperacillin-tazobactam)\uac00 \uba87 \ubc88 \uc8fc\ubb38\ub410\ub294\uc9c0 \uc785\uc6d0\ubcc4\ub85c \uc138\uc5b4\uc918. \uacb0\uacfc\ub97c \ud45c\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 297, "question": "Please answer: Show yearly counts of hemodialysis catheter insertion events.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 298, "question": "\uc785\uc6d0 \uc911 \ub178\ub974\uc5d0\ud53c\ub124\ud504\ub9b0 \ucc98\ubc29\uc774 \uc788\uc5c8\ub358 \uc785\uc6d0\uc774 \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. \uacb0\uacfc\ub97c \ud45c\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 299, "question": "Please answer: I have an 86-year-old man. Among males 81-91, what's the SD of distinct ECG/telemetry procedure codes per patient during hospitalization?", "status": "oneshot_error", "error": "Budget limit exceeded"}
+{"idx": 300, "question": "\uc785\uc6d0 \uc911\uc5d0 \ub0b4\uacfc\ub97c \uac70\uce5c \uc785\uc6d0\uc774 \ucd1d \uba87 \uac74\uc778\uc9c0 \uc54c\ub824\uc918. \uacb0\uacfc\ub97c \ud45c\ub85c \ubcf4\uc5ec\uc918.", "status": "oneshot_error", "error": "Budget limit exceeded"}

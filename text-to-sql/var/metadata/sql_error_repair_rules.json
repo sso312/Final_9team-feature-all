@@ -1,0 +1,273 @@
+{
+  "enabled": true,
+  "max_rules": 200,
+  "rules": [
+    {
+      "created_at": 1770880451,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "d1743f157c2312b8053212cf48dd26f4a8ab310813289e0de4f4f1f3d76f5005",
+      "failed_sql_sample": "SELECT a.ADMISSION_YEAR, ROUND(100 * SUM(CASE WHEN surgery_count >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS reoperation_rate_pct FROM ( SELECT a.HADM_ID, EXTRACT(YEAR FROM a.ADMITTIME) AS ADMISSION_YEAR, COUNT(DISTINCT p.ORDERID) AS surgery_count FROM ADMISSIONS a JOIN PROCEDUREEVENTS p ON a.HADM_ID = p.HADM_ID WHERE a.ADMISSION_TYPE = 'SURGICAL SAME DAY ADMISSION' GROUP BY a.HADM_ID, EXTRACT(YEAR FROM a.ADMITTIME) ) surgery_counts GROUP BY a.ADMISSION_YEAR",
+      "fixed_sql": "SELECT ADMISSION_YEAR, ROUND(100 * SUM(CASE WHEN surgery_count >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS reoperation_rate_pct FROM ( SELECT a.HADM_ID, EXTRACT(YEAR FROM a.ADMITTIME) AS ADMISSION_YEAR, COUNT(DISTINCT p.ORDERID) AS surgery_count FROM ADMISSIONS a JOIN PROCEDUREEVENTS p ON a.HADM_ID = p.HADM_ID WHERE a.ADMISSION_TYPE = 'SURGICAL SAME DAY ADMISSION' GROUP BY a.HADM_ID, EXTRACT(YEAR FROM a.ADMITTIME) ) surgery_counts GROUP BY ADMISSION_YEAR",
+      "fixed_sql_hash": "5df5eda96b2b264edd907ac07d836523e117e54f1f1903b83630d46841ca1ffb",
+      "hit_count": 0,
+      "id": "6422a5e6698444c582094492470f1e44",
+      "last_used_at": 1770880451,
+      "resolution_notes": [
+        "table:admission->ADMISSIONS",
+        "column:admission_type->ADMISSION_TYPE",
+        "column:hadm_id->HADM_ID",
+        "unknown_categorical_equals_to_known_values"
+      ],
+      "success_count": 1,
+      "updated_at": 1770880451
+    },
+    {
+      "created_at": 1770963573,
+      "error_signature": "WHERE_REQUIRED",
+      "failed_sql_hash": "063c6dbad723ec31e5b12fd5f4c011759029b43e1e54b3df062aea5b00becf6b",
+      "failed_sql_sample": "SELECT COUNT(*) AS CNT FROM ADMISSIONS",
+      "fixed_sql": "SELECT COUNT(*) AS CNT FROM ADMISSIONS WHERE 1=1",
+      "fixed_sql_hash": "e1acd687cbf7ced4b9d77e77ea9197071f3f84d09e35ba834de0093dbc05467c",
+      "hit_count": 0,
+      "id": "9e608b877ce54659b167bb2dc0052e12",
+      "last_used_at": 1770963573,
+      "success_count": 1,
+      "updated_at": 1770963573
+    },
+    {
+      "created_at": 1770966600,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "578899c0735ccf185d7e811dfb4f4caf3209b2519c524e7035de361e484f6762",
+      "failed_sql_sample": "SELECT ROUND(STDDEV(procedure_count), 2) AS stddev_ecg_telemetry_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT pr.icd_code) AS CNT FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.SUBJECT_ID = pr.SUBJECT_ID WHERE p.gender = 'M' AND p.anchor_age BETWEEN 81 AND 91 AND pr.icd_code IS NOT NULL AND pr.icd_version IS NOT NULL AND ( (pr.icd_version = 9 AND ( pr.icd_code = '89.52' OR pr.icd_code = '89.54' )) OR (pr.icd_version = 10 AND ( pr.icd_code LIKE '4A02%' OR pr.icd_code LIKE '4A12%' )) ) GROUP",
+      "fixed_sql": "SELECT ROUND(STDDEV(cnt), 2) AS stddev_ecg_telemetry_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT pr.icd_code) AS cnt FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.SUBJECT_ID = pr.SUBJECT_ID WHERE p.gender = 'M' AND p.anchor_age BETWEEN 81 AND 91 AND pr.icd_code IS NOT NULL AND pr.icd_version IS NOT NULL AND ( (pr.icd_version = 9 AND ( pr.icd_code = '89.52' OR pr.icd_code = '89.54' )) OR (pr.icd_version = 10 AND ( pr.icd_code LIKE '4A02%' OR pr.icd_code LIKE '4A12%' )) ) GROUP BY p.SUBJECT_ID ) patient_procedures;",
+      "fixed_sql_hash": "4cf9ecd1800c3d922a794c2227ec63f96b3b8e09f0cbc08626b9b09132b98225",
+      "hit_count": 13,
+      "id": "96c7c93017d349d5ada46f5ba118f8cb",
+      "last_used_at": 1771249657,
+      "resolution_notes": [
+        "column:subject_id->SUBJECT_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770966600
+    },
+    {
+      "created_at": 1770966629,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "819c6da0044b2a92ea3fd040427db11d969680fbaa3ec5158b6c295d31fbf91d",
+      "failed_sql_sample": "SELECT ROUND(STDDEV(procedure_count), 2) as stddev_cabg_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT pr.icd_code) as CNT FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.SUBJECT_ID = pr.SUBJECT_ID WHERE p.gender = 'F' AND p.anchor_age BETWEEN 41 AND 51 AND ( (pr.icd_version = 9 AND pr.icd_code LIKE '36.1%') OR (pr.icd_version = 10 AND pr.icd_code LIKE '021%') ) GROUP BY p.SUBJECT_ID ) patient_procedures;",
+      "fixed_sql": "SELECT ROUND(STDDEV(CNT), 2) as stddev_cabg_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT pr.icd_code) as CNT FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.SUBJECT_ID = pr.SUBJECT_ID WHERE p.gender = 'F' AND p.anchor_age BETWEEN 41 AND 51 AND ( (pr.icd_version = 9 AND pr.icd_code LIKE '36.1%') OR (pr.icd_version = 10 AND pr.icd_code LIKE '021%') ) GROUP BY p.SUBJECT_ID ) patient_procedures;",
+      "fixed_sql_hash": "066843e9180735a89a43d611b9d50a82ece939f0b3f7d89ddc167eb637d8ddd7",
+      "hit_count": 8,
+      "id": "abd0ca2b0b26478f97f9fcdf490c211f",
+      "last_used_at": 1771249684,
+      "resolution_notes": [
+        "column:subject_id->SUBJECT_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770966629
+    },
+    {
+      "created_at": 1770968970,
+      "error_signature": "ORA-03156",
+      "failed_sql_hash": "27e03960589b01cb0f5af23658bedc4f300b58be02c6bc7a40e2ddc846b685bf",
+      "failed_sql_sample": "SELECT * FROM (SELECT * FROM ( SELECT d.LABEL, COUNT(*) AS cnt FROM LABEVENTS l JOIN D_LABITEMS d ON l.ITEMID = d.ITEMID WHERE d.LABEL IS NOT NULL GROUP BY d.LABEL ORDER BY cnt DESC )) WHERE ROWNUM <= 10",
+      "fixed_sql": "SELECT * FROM (SELECT LABEL, cnt FROM ( SELECT d.LABEL, COUNT(*) AS cnt FROM LABEVENTS l JOIN D_LABITEMS d ON l.ITEMID = d.ITEMID WHERE d.LABEL IS NOT NULL GROUP BY d.LABEL ORDER BY cnt DESC )) WHERE ROWNUM <= 10",
+      "fixed_sql_hash": "07c60cf56d97412f1de73123297788ccc245c9f91e8a1340217352e541db512a",
+      "hit_count": 12,
+      "id": "3b66512d699c4f939079d659b7be1535",
+      "last_used_at": 1771257554,
+      "resolution_notes": [
+        "table:d_labitems->D_LABITEMS",
+        "table:labevents->LABEVENTS",
+        "strip_rownum_before_top_n",
+        "wrap_top_n_rownum:10"
+      ],
+      "success_count": 1,
+      "updated_at": 1770968970
+    },
+    {
+      "created_at": 1770968977,
+      "error_signature": "WHERE_REQUIRED",
+      "failed_sql_hash": "78b6c169de017477119599e074bdba7ccb829388b6466d779acc508ee6a52607",
+      "failed_sql_sample": "SELECT HADM_ID, COUNT(*) AS CNT FROM TRANSFERS GROUP BY HADM_ID",
+      "fixed_sql": "SELECT HADM_ID, COUNT(*) AS CNT FROM TRANSFERS WHERE HADM_ID IS NOT NULL GROUP BY HADM_ID",
+      "fixed_sql_hash": "0c399bbf58580d860bee497d14363b425c642e64f202500d72349e0ab8f1f8c3",
+      "hit_count": 0,
+      "id": "e065c1cf84cd4338b1ca3a9a7a2995bd",
+      "last_used_at": 1770968977,
+      "resolution_notes": [
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770968977
+    },
+    {
+      "created_at": 1770969504,
+      "error_signature": "WHERE_REQUIRED",
+      "failed_sql_hash": "17d975cb93cfc6a2f43fb080fe23c9e9692dc12b8529cdd257db47c8bfb6bab2",
+      "failed_sql_sample": "SELECT HADM_ID, SUBJECT_ID, HOSPITAL_EXPIRE_FLAG FROM ADMISSIONS",
+      "fixed_sql": "SELECT HADM_ID, SUBJECT_ID, HOSPITAL_EXPIRE_FLAG FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG IS NOT NULL",
+      "fixed_sql_hash": "f9dd1cd3eda10b9c4d2d26edce079bd858e1b70911c5e6e7da62956d894ca4e0",
+      "hit_count": 27,
+      "id": "f09da6e4a04a4f0e8e6998c3bb3c4353",
+      "last_used_at": 1771258772,
+      "resolution_notes": [
+        "column:hospital_expire_flag->HOSPITAL_EXPIRE_FLAG",
+        "column:hadm_id->HADM_ID",
+        "column:subject_id->SUBJECT_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770969504
+    },
+    {
+      "created_at": 1770970132,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "cd387db97e7612e058cfeb853ff1fce0d549e9582434bbf04c59fcdb47fd7bc5",
+      "failed_sql_sample": "SELECT * FROM (SELECT VENTILATOR_DAYS, COUNT(*) AS COUNT FROM (SELECT HADM_ID, SUM(CAST(ENDTIME AS DATE) - CAST(STARTTIME AS DATE)) AS VENTILATOR_DAYS FROM PROCEDUREEVENTS WHERE ORDERCATEGORYNAME LIKE '%neurosurgery%' AND ITEMID IN (SELECT ITEMID FROM D_ITEMS WHERE UPPER(LABEL) LIKE '%VENTILATOR%') GROUP BY HADM_ID) GROUP BY VENTILATOR_DAYS ORDER BY CNT DESC) WHERE ROWNUM <= 10",
+      "fixed_sql": "SELECT VENTILATOR_DAYS, COUNT(*) AS COUNT FROM (SELECT HADM_ID, SUM(CAST(ENDTIME AS DATE) - CAST(STARTTIME AS DATE)) AS VENTILATOR_DAYS FROM PROCEDUREEVENTS WHERE ORDERCATEGORYNAME LIKE '%neurosurgery%' AND ITEMID IN (SELECT ITEMID FROM D_ITEMS WHERE UPPER(LABEL) LIKE '%VENTILATOR%') GROUP BY HADM_ID) GROUP BY VENTILATOR_DAYS ORDER BY COUNT DESC",
+      "fixed_sql_hash": "1a59e5deb51ba6e698b28951dd6e69e836d3a8281812d34261f53b0bd3491ab6",
+      "hit_count": 0,
+      "id": "2f0ea49db267403f9a415f3495df92c6",
+      "last_used_at": 1770970132,
+      "resolution_notes": [
+        "table:d_items->D_ITEMS",
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770970132
+    },
+    {
+      "created_at": 1770971494,
+      "error_signature": "WHERE_REQUIRED",
+      "failed_sql_hash": "f215c38f6b5af5eb81f6add3397470bd9a1e2d7949c8fb32666c399e03021383",
+      "failed_sql_sample": "SELECT HADM_ID, COUNT(TRANSFER_ID) AS CNT FROM TRANSFERS GROUP BY HADM_ID",
+      "fixed_sql": "SELECT HADM_ID, COUNT(TRANSFER_ID) AS CNT FROM TRANSFERS WHERE HADM_ID IS NOT NULL GROUP BY HADM_ID",
+      "fixed_sql_hash": "9d7b301634b12d62e87d9bbcd575f729b89255455efde4796dc867573e5ecc17",
+      "hit_count": 0,
+      "id": "8a3a6490f2fc48a7a2f9a66c10fc6928",
+      "last_used_at": 1770971494,
+      "resolution_notes": [
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1770971494
+    },
+    {
+      "created_at": 1771221812,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "0571627b38fd038ec03a1c852ba6a102947eaab5e828660708dca2d2e8c7ad42",
+      "failed_sql_sample": "SELECT * FROM (SELECT * FROM ( SELECT pr.ICD_CODE, COUNT(*) AS cnt FROM PROCEDURES_ICD pr GROUP BY pr.ICD_CODE ORDER BY cnt DESC ) WHERE pr.ICD_CODE IS NOT NULL) WHERE ROWNUM <= 10",
+      "fixed_sql": "SELECT * FROM (SELECT pr.ICD_CODE, COUNT(*) AS cnt FROM PROCEDURES_ICD pr WHERE pr.ICD_CODE IS NOT NULL GROUP BY pr.ICD_CODE ORDER BY cnt DESC) WHERE ROWNUM <= 10",
+      "fixed_sql_hash": "fcb8d23890f37ac71242127f12b3c8fe2190c1d97c6b2e19facf66c09f132bc1",
+      "hit_count": 14,
+      "id": "80ad539f8e8b46528b55d0c6a747e15a",
+      "last_used_at": 1771258546,
+      "resolution_notes": [
+        "enforce_top_n_rownum:10"
+      ],
+      "success_count": 1,
+      "updated_at": 1771221812
+    },
+    {
+      "created_at": 1771242230,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "87549dc968cab49982770d82959b80b873cea42faa522f361af68a8e0539c0ce",
+      "failed_sql_sample": "WITH service_usage AS ( \n    SELECT s.HADM_ID, s.curr_service, COUNT(*) AS service_count \n    FROM SERVICES s \n    WHERE s.curr_service IS NOT NULL \n    GROUP BY s.HADM_ID, s.curr_service \n), service_q AS ( \n    SELECT curr_service, service_count, NTILE(4) OVER (ORDER BY service_count) AS qtile \n    FROM service_usage \n) \nSELECT 'Q' || q.qtile AS service_quartile, q.curr_service, COUNT(DISTINCT q.HADM_ID) AS n_hadm \nFROM service_q q \nGROUP BY q.qtile, q.curr_service \nORDER BY q.qtile, q.curr_ser",
+      "fixed_sql": "WITH service_usage AS ( \n    SELECT s.HADM_ID, s.curr_service, COUNT(*) AS service_count \n    FROM SERVICES s \n    WHERE s.curr_service IS NOT NULL \n    GROUP BY s.HADM_ID, s.curr_service \n), service_q AS ( \n    SELECT HADM_ID, curr_service, service_count, NTILE(4) OVER (ORDER BY service_count) AS qtile \n    FROM service_usage \n) \nSELECT 'Q' || q.qtile AS service_quartile, q.curr_service, COUNT(DISTINCT q.HADM_ID) AS n_hadm \nFROM service_q q \nGROUP BY q.qtile, q.curr_service \nORDER BY q.qtile, q.curr_service",
+      "fixed_sql_hash": "dd44027fd7d29d354b7b5320230c146d448a0ffc245b2fbb912742e5e8243926",
+      "hit_count": 0,
+      "id": "7439ee3aa7e246c9b91bed085d693766",
+      "last_used_at": 1771242230,
+      "resolution_notes": [
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1771242230
+    },
+    {
+      "created_at": 1771243044,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "46112f9c412a2ca311667729a27b39f537b251413ed2ea86203b8d7a1060450a",
+      "failed_sql_sample": "SELECT ADMISSION_TYPE, AVG(ANCHOR_AGE) AS avg_age FROM ADMISSIONS WHERE ADMISSION_TYPE IS NOT NULL AND ANCHOR_AGE IS NOT NULL GROUP BY ADMISSION_TYPE",
+      "fixed_sql": "WITH anchor_ages AS (SELECT P.SUBJECT_ID, P.ANCHOR_AGE, S.CURR_SERVICE FROM PATIENTS P JOIN SERVICES S ON P.SUBJECT_ID = S.SUBJECT_ID WHERE P.ANCHOR_AGE IS NOT NULL AND S.CURR_SERVICE IS NOT NULL) SELECT CURR_SERVICE, AVG(ANCHOR_AGE) AS avg_age FROM anchor_ages GROUP BY CURR_SERVICE",
+      "fixed_sql_hash": "afbfba6fda5a779983a4237ff6b2998a90454c88af03fb72879cd3dc457bd3c2",
+      "hit_count": 5,
+      "id": "7140af175c83488c9006fdbd2ef23b77",
+      "last_used_at": 1771257112,
+      "resolution_notes": [
+        "column:subject_id->SUBJECT_ID",
+        "avg_alias_anchor_age"
+      ],
+      "success_count": 1,
+      "updated_at": 1771243044
+    },
+    {
+      "created_at": 1771243678,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "2ba66db50383ad9f090b3d5332a6e8d3652b1e9a12ad158f4ea44bee9c23f901",
+      "failed_sql_sample": "WITH service_usage AS ( SELECT s.HADM_ID, s.curr_service FROM SERVICES s WHERE s.curr_service IS NOT NULL ), service_q AS ( SELECT curr_service, NTILE(4) OVER (ORDER BY curr_service) AS qtile FROM service_usage ) SELECT 'Q' || q.qtile AS service_quartile, q.curr_service, COUNT(DISTINCT q.HADM_ID) AS CNT FROM service_q q GROUP BY q.qtile, q.curr_service ORDER BY q.qtile, q.curr_service",
+      "fixed_sql": "WITH service_usage AS ( SELECT s.HADM_ID, s.curr_service FROM SERVICES s WHERE s.curr_service IS NOT NULL ), service_q AS ( SELECT HADM_ID, curr_service, NTILE(4) OVER (ORDER BY curr_service) AS qtile FROM service_usage ) SELECT 'Q' || q.qtile AS service_quartile, q.curr_service, COUNT(DISTINCT q.HADM_ID) AS CNT FROM service_q q GROUP BY q.qtile, q.curr_service ORDER BY q.qtile, q.curr_service",
+      "fixed_sql_hash": "fcd3c661164c9a849bee65733bcee96519bd2aa47761c8472fcd7dc6e1b08000",
+      "hit_count": 0,
+      "id": "55cdddabe1ee4ccba5b796cfd982d443",
+      "last_used_at": 1771243678,
+      "resolution_notes": [
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1771243678
+    },
+    {
+      "created_at": 1771244975,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "5acae7dc631177d66d82981b36b42d2f97b706c7b74dc39e3ae3144d3d138dab",
+      "failed_sql_sample": "SELECT ADMISSION_TYPE, AVG(ANCHOR_AGE) AS avg_age FROM ADMISSIONS WHERE ANCHOR_AGE IS NOT NULL AND ADMISSION_TYPE IS NOT NULL GROUP BY ADMISSION_TYPE",
+      "fixed_sql": "SELECT S.CURR_SERVICE AS ADMISSION_TYPE, AVG(P.ANCHOR_AGE) AS avg_age FROM PATIENTS P JOIN SERVICES S ON P.SUBJECT_ID = S.SUBJECT_ID WHERE P.ANCHOR_AGE IS NOT NULL AND S.CURR_SERVICE IS NOT NULL GROUP BY S.CURR_SERVICE",
+      "fixed_sql_hash": "60d715540f82d83c35ac44707ffc712a2c050276b94c2d4af0bbc4b214f7032d",
+      "hit_count": 0,
+      "id": "b065292c26a44119bb9b0658a8d9d9e4",
+      "last_used_at": 1771244975,
+      "resolution_notes": [
+        "column:admission_type->ADMISSION_TYPE",
+        "column:subject_id->SUBJECT_ID",
+        "avg_alias_anchor_age"
+      ],
+      "success_count": 1,
+      "updated_at": 1771244975
+    },
+    {
+      "created_at": 1771245227,
+      "error_signature": "ORA-01008",
+      "failed_sql_hash": "2c031f69e3485eb6e3e6324e22451b263230e127210bd9dfae697cfc3451d2c4",
+      "failed_sql_sample": "SELECT HADM_ID, CASE WHEN DISCHTIME IS NOT NULL THEN 'Eligible for Discharge' ELSE 'Not Eligible for Discharge' END AS discharge_status FROM ADMISSIONS WHERE HADM_ID = :HADM_ID;",
+      "fixed_sql": "SELECT HADM_ID, CASE WHEN DISCHTIME IS NOT NULL THEN 'Eligible for Discharge' ELSE 'Not Eligible for Discharge' END AS discharge_status FROM ADMISSIONS WHERE HADM_ID IS NOT NULL;",
+      "fixed_sql_hash": "3cdb043c5247ddb9fc435f051c6cd00bd6c7e4bad31bf9946fbb17513c458c8e",
+      "hit_count": 0,
+      "id": "01aaf356d0794042aa2a5eecdc7462dd",
+      "last_used_at": 1771245227,
+      "resolution_notes": [
+        "column:hadm_id->HADM_ID"
+      ],
+      "success_count": 1,
+      "updated_at": 1771245227
+    },
+    {
+      "created_at": 1771255938,
+      "error_signature": "ORA-00904",
+      "failed_sql_hash": "f81abc9e2a54dacdd17603f506a4822a7f8d2630989fb301d1dd47c163128a73",
+      "failed_sql_sample": "SELECT ROUND(STDDEV(CNT), 2) AS stddev_cabg_procedures FROM ( SELECT di.SUBJECT_ID, COUNT(DISTINCT di.icd_code) AS CNT FROM ADMISSIONS a JOIN DIAGNOSES_ICD di ON a.SUBJECT_ID = di.SUBJECT_ID WHERE a.SUBJECT_ID IN (SELECT SUBJECT_ID FROM ADMISSIONS WHERE EXTRACT(YEAR FROM ADMITTIME) - EXTRACT(YEAR FROM ANCHOR_AGE) BETWEEN 41 AND 51 AND GENDER = 'F') AND ((di.icd_version = 9 AND di.icd_code LIKE '36.1%') OR (di.icd_version = 10 AND di.icd_code LIKE '021%')) GROUP BY di.SUBJECT_ID )",
+      "fixed_sql": "SELECT ROUND(STDDEV(CNT), 2) AS stddev_cabg_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT di.icd_code) AS CNT FROM PATIENTS p JOIN DIAGNOSES_ICD di ON p.SUBJECT_ID = di.SUBJECT_ID WHERE p.gender = 'F' AND p.anchor_age BETWEEN 41 AND 51 AND ((di.icd_version = 9 AND di.icd_code LIKE '36.1%') OR (di.icd_version = 10 AND di.icd_code LIKE '021%')) GROUP BY p.SUBJECT_ID ) patient_procedures",
+      "fixed_sql_hash": "5146ce2ab294742e0d7a168151b4d9c41cf714d13f4764309584c2bb5dfea3f2",
+      "hit_count": 0,
+      "id": "2fc02337fc23416c9f1f85cc2803477c",
+      "last_used_at": 1771255938,
+      "resolution_notes": [
+        "column:subject_id->SUBJECT_ID",
+        "count_alias_to_cnt",
+        "aggregate_alias_to_existing_count_alias"
+      ],
+      "success_count": 1,
+      "updated_at": 1771255938
+    }
+  ]
+}

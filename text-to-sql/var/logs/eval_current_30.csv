@@ -1,0 +1,157 @@
+idx,question,status,expected_sql,generated_sql,expected_error,generated_error,same_cols,same_rows,expected_row_count,generated_row_count
+1,Transfer counts by care unit,match,"SELECT * FROM ( SELECT CAREUNIT, COUNT(*) AS cnt FROM TRANSFERS WHERE CAREUNIT IS NOT NULL GROUP BY CAREUNIT ORDER BY cnt DESC ) WHERE ROWNUM <= 10","SELECT * FROM ( SELECT CAREUNIT, COUNT(*) AS cnt FROM TRANSFERS WHERE CAREUNIT IS NOT NULL GROUP BY CAREUNIT ORDER BY cnt DESC ) WHERE ROWNUM <= 10",,,True,True,10,10
+2,입원별로 병원 내 사망 여부를 뽑아줘.,match,"SELECT hadm_id, subject_id, hospital_expire_flag FROM ADMISSIONS","SELECT HADM_ID, SUBJECT_ID, HOSPITAL_EXPIRE_FLAG FROM ADMISSIONS",,,True,True,5000,5000
+3,진단 코드가 어떤 체계(버전)로 기록됐는지(예: ICD-9/ICD-10) 비중을 알려줘.,mismatch,"SELECT d.icd_version, COUNT(*) AS dx_row_cnt FROM DIAGNOSES_ICD d JOIN ADMISSIONS a ON a.hadm_id = d.hadm_id GROUP BY d.icd_version ORDER BY dx_row_cnt DESC FETCH FIRST 10 ROWS ONLY","SELECT d.icd_version, COUNT(*) / (SELECT COUNT(*) FROM DIAGNOSES_ICD) AS proportion FROM DIAGNOSES_ICD d GROUP BY d.icd_version ORDER BY proportion DESC",,,False,False,2,2
+4,입원 중 처방(prescriptions)에서 특정 항생제(예: piperacillin-tazobactam)가 몇 번 주문됐는지 입원별로 세어줘.,match,"SELECT hadm_id, COUNT(*) AS rx_order_cnt FROM PRESCRIPTIONS WHERE LOWER(drug) LIKE '%piperacillin%tazobactam%' GROUP BY hadm_id","SELECT HADM_ID, COUNT(*) AS CNT FROM PRESCRIPTIONS WHERE LOWER(DRUG) LIKE '%piperacillin%tazobactam%' GROUP BY HADM_ID",,,True,True,5000,5000
+5,Show yearly counts of hemodialysis catheter insertion events.,match,"WITH hd_cath_events AS ( SELECT p.SUBJECT_ID, p.HADM_ID, p.STAY_ID, p.STARTTIME, p.ITEMID, di.LABEL FROM PROCEDUREEVENTS p JOIN D_ITEMS di ON p.ITEMID = di.ITEMID WHERE p.STARTTIME IS NOT NULL AND (((UPPER(di.LABEL) LIKE '%DIALYSIS%' AND UPPER(di.LABEL) LIKE '%CATH%') OR (UPPER(di.LABEL) LIKE '%HD%' AND UPPER(di.LABEL) LIKE '%CATH%') OR UPPER(di.LABEL) LIKE '%HEMODIALYSIS%') AND (UPPER(di.LABEL) LIKE '%INSERT%' OR UPPER(di.LABEL) LIKE '%PLAC%' OR UPPER(di.LABEL) LIKE '%INTRODUC%' OR UPPER(di.LABEL) LIKE '%NEW%' OR UPPER(di.LABEL) LIKE '%START%' OR UPPER(di.LABEL) LIKE '%CATHETER%') AND UPPER(di.LABEL) NOT LIKE '%PERITONEAL%' AND UPPER(di.LABEL) NOT LIKE '%AV FISTULA%' AND UPPER(di.LABEL) NOT LIKE '%GRAFT%') ), hd_cath_dedup AS ( SELECT DISTINCT SUBJECT_ID, HADM_ID, STAY_ID, ITEMID, STARTTIME FROM hd_cath_events ) SELECT EXTRACT(YEAR FROM a.ADMITTIME) AS ADMIT_YEAR, COUNT(*) AS N_HD_CATH_INSERT_EVENTS FROM hd_cath_dedup e JOIN ADMISSIONS a ON e.HADM_ID = a.HADM_ID GROUP BY EXTRACT(YEAR FROM a.ADMITTIME) ORDER BY ADMIT_YEAR","WITH hd_cath_events AS ( 
+    SELECT p.SUBJECT_ID, p.HADM_ID, p.STAY_ID, p.STARTTIME, p.ITEMID, di.LABEL 
+    FROM PROCEDUREEVENTS p 
+    JOIN D_ITEMS di ON p.ITEMID = di.ITEMID 
+    WHERE p.STARTTIME IS NOT NULL 
+    AND (((UPPER(di.LABEL) LIKE '%DIALYSIS%' AND UPPER(di.LABEL) LIKE '%CATH%') 
+    OR (UPPER(di.LABEL) LIKE '%HD%' AND UPPER(di.LABEL) LIKE '%CATH%') 
+    OR UPPER(di.LABEL) LIKE '%HEMODIALYSIS%') 
+    AND (UPPER(di.LABEL) LIKE '%INSERT%' OR UPPER(di.LABEL) LIKE '%PLAC%' 
+    OR UPPER(di.LABEL) LIKE '%INTRODUC%' OR UPPER(di.LABEL) LIKE '%NEW%' 
+    OR UPPER(di.LABEL) LIKE '%START%' OR UPPER(di.LABEL) LIKE '%CATHETER%') 
+    AND UPPER(di.LABEL) NOT LIKE '%PERITONEAL%' 
+    AND UPPER(di.LABEL) NOT LIKE '%AV FISTULA%' 
+    AND UPPER(di.LABEL) NOT LIKE '%GRAFT%') 
+), 
+hd_cath_dedup AS ( 
+    SELECT DISTINCT SUBJECT_ID, HADM_ID, STAY_ID, ITEMID, STARTTIME 
+    FROM hd_cath_events 
+) 
+SELECT EXTRACT(YEAR FROM a.ADMITTIME) AS ADMIT_YEAR, 
+    COUNT(*) AS CNT 
+FROM hd_cath_dedup e 
+JOIN ADMISSIONS a ON e.HADM_ID = a.HADM_ID 
+GROUP BY EXTRACT(YEAR FROM a.ADMITTIME) 
+ORDER BY ADMIT_YEAR",,,True,True,40,40
+6,입원 중 노르에피네프린 처방이 있었던 입원이 몇 건인지 알려줘.,match,SELECT COUNT(DISTINCT p.hadm_id) AS hadm_cnt FROM PRESCRIPTIONS p JOIN ADMISSIONS a ON a.hadm_id = p.hadm_id WHERE LOWER(p.drug) LIKE '%norepinephrine%',SELECT COUNT(DISTINCT p.HADM_ID) AS CNT FROM PRESCRIPTIONS p JOIN ADMISSIONS a ON a.HADM_ID = p.HADM_ID WHERE LOWER(p.drug) LIKE '%norepinephrine%' AND P.HADM_ID IS NOT NULL,,,True,True,1,1
+7,"I have an 86-year-old man. Among males 81-91, what's the SD of distinct ECG/telemetry procedure codes per patient during hospitalization?",exec_error,"SELECT ROUND(STDDEV(procedure_count), 2) AS stddev_ecg_telemetry_procedures FROM ( SELECT p.subject_id, COUNT(DISTINCT pr.icd_code) AS procedure_count FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.subject_id = pr.subject_id WHERE p.gender = 'M' AND p.anchor_age BETWEEN 81 AND 91 AND pr.icd_code IS NOT NULL AND pr.icd_version IS NOT NULL AND ( (pr.icd_version = 9 AND ( pr.icd_code = '89.52' OR pr.icd_code = '89.54' )) OR (pr.icd_version = 10 AND ( pr.icd_code LIKE '4A02%' OR pr.icd_code LIKE '4A12%' )) ) GROUP BY p.subject_id ) patient_procedures;","SELECT ROUND(STDDEV(procedure_count), 2) AS stddev_ecg_telemetry_procedures FROM ( SELECT p.SUBJECT_ID, COUNT(DISTINCT pr.icd_code) AS CNT FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.SUBJECT_ID = pr.SUBJECT_ID WHERE p.gender = 'M' AND p.anchor_age BETWEEN 81 AND 91 AND ( (pr.icd_version = 9 AND (pr.icd_code = '89.52' OR pr.icd_code = '89.54')) OR (pr.icd_version = 10 AND (pr.icd_code LIKE '4A02%' OR pr.icd_code LIKE '4A12%')) ) GROUP BY p.SUBJECT_ID ) patient_procedures;",,"ORA-00904: ""PROCEDURE_COUNT"": 부적합한 식별자
+도움말: https://docs.oracle.com/error-help/db/ora-00904/",,,,
+8,입원 중에 내과를 거친 입원이 총 몇 건인지 알려줘.,match,SELECT COUNT(DISTINCT s.hadm_id) AS hadm_cnt FROM SERVICES s JOIN ADMISSIONS a ON a.hadm_id = s.hadm_id WHERE s.curr_service = 'MED',SELECT COUNT(DISTINCT s.HADM_ID) AS CNT FROM SERVICES s JOIN ADMISSIONS a ON a.HADM_ID = s.HADM_ID WHERE s.curr_service = 'MED' AND S.HADM_ID IS NOT NULL,,,True,True,1,1
+9,푸로세미드 사용량 사분위수(Q1-Q4)별 병원 사망률을 비교해줘.,match,"WITH drug_rx AS ( SELECT p.hadm_id, SUM(NVL(p.doses_per_24_hrs, 0)) AS dose_amt FROM PRESCRIPTIONS p WHERE p.hadm_id IS NOT NULL AND LOWER(p.drug) LIKE '%furosemide%' GROUP BY p.hadm_id ), dose_q AS ( SELECT hadm_id, dose_amt, NTILE(4) OVER (ORDER BY dose_amt) AS qtile FROM drug_rx ), adm AS ( SELECT hadm_id, hospital_expire_flag FROM ADMISSIONS WHERE hadm_id IS NOT NULL ) SELECT 'Q' || q.qtile AS dose_quartile, COUNT(DISTINCT q.hadm_id) AS n_hadm, COUNT(DISTINCT CASE WHEN a.hospital_expire_flag = 1 THEN q.hadm_id END) AS n_death_hadm, ROUND(100 * COUNT(DISTINCT CASE WHEN a.hospital_expire_flag = 1 THEN q.hadm_id END) / NULLIF(COUNT(DISTINCT q.hadm_id), 0), 2) AS hospital_mortality_rate_pct FROM dose_q q JOIN adm a ON a.hadm_id = q.hadm_id GROUP BY q.qtile ORDER BY q.qtile","WITH drug_rx AS ( 
+    SELECT p.HADM_ID, SUM(NVL(p.doses_per_24_hrs, 0)) AS dose_amt 
+    FROM PRESCRIPTIONS p 
+    WHERE p.HADM_ID IS NOT NULL AND LOWER(p.drug) LIKE '%furosemide%' 
+    GROUP BY p.HADM_ID 
+), 
+dose_q AS ( 
+    SELECT HADM_ID, dose_amt, NTILE(4) OVER (ORDER BY dose_amt) AS qtile 
+    FROM drug_rx 
+), 
+adm AS ( 
+    SELECT HADM_ID, HOSPITAL_EXPIRE_FLAG 
+    FROM ADMISSIONS 
+    WHERE HADM_ID IS NOT NULL 
+) 
+SELECT 'Q' || q.qtile AS dose_quartile, 
+       COUNT(DISTINCT q.HADM_ID) AS n_hadm, 
+       COUNT(DISTINCT CASE WHEN a.HOSPITAL_EXPIRE_FLAG = 1 THEN q.HADM_ID END) AS n_death_hadm, 
+       ROUND(100 * COUNT(DISTINCT CASE WHEN a.HOSPITAL_EXPIRE_FLAG = 1 THEN q.HADM_ID END) / NULLIF(COUNT(DISTINCT q.HADM_ID), 0), 2) AS hospital_mortality_rate_pct 
+FROM dose_q q 
+JOIN adm a ON a.HADM_ID = q.HADM_ID 
+GROUP BY q.qtile 
+ORDER BY q.qtile",,,True,True,4,4
+10,"I have a 46-year-old female. Among females 41-51, what is the standard deviation of distinct CABG procedures per patient?",exec_error,"SELECT ROUND(STDDEV(procedure_count), 2) as stddev_cabg_procedures FROM ( SELECT p.subject_id, COUNT(DISTINCT pr.icd_code) as procedure_count FROM PATIENTS p JOIN PROCEDURES_ICD pr ON p.subject_id = pr.subject_id WHERE p.gender = 'F' AND p.anchor_age BETWEEN 41 AND 51 AND ( (pr.icd_version = 9 AND pr.icd_code LIKE '36.1%') OR (pr.icd_version = 10 AND pr.icd_code LIKE '021%') ) GROUP BY p.subject_id ) patient_procedures;","SELECT ROUND(STDDEV(procedure_count), 2) AS stddev_cabg_procedures FROM ( SELECT di.SUBJECT_ID, COUNT(DISTINCT di.icd_code) AS CNT FROM DIAGNOSES_ICD di JOIN ADMISSIONS a ON di.SUBJECT_ID = a.SUBJECT_ID WHERE a.ADMISSION_TYPE = 'F' AND a.ADMITTIME BETWEEN ADD_MONTHS(SYSDATE, -51*12) AND ADD_MONTHS(SYSDATE, -41*12) AND ((di.icd_version = 9 AND di.icd_code LIKE '36.1%') OR (di.icd_version = 10 AND di.icd_code LIKE '021%')) GROUP BY di.SUBJECT_ID ) patient_procedures;",,"ORA-00904: ""PROCEDURE_COUNT"": 부적합한 식별자
+도움말: https://docs.oracle.com/error-help/db/ora-00904/",,,,
+11,"Compare AKI diagnosis rate by quartile (Q1-Q4) of loop diuretics usage, such as furosemide.",match,"WITH loop_rx AS ( SELECT p.hadm_id, SUM(NVL(p.doses_per_24_hrs, 0)) AS loop_dose FROM PRESCRIPTIONS p WHERE p.hadm_id IS NOT NULL AND (LOWER(p.drug) LIKE '%furosemide%' OR LOWER(p.drug) LIKE '%bumetanide%' OR LOWER(p.drug) LIKE '%torsemide%' OR LOWER(p.drug) LIKE '%ethacrynic%' OR LOWER(p.drug) LIKE '%loop diuretic%') GROUP BY p.hadm_id ), dose_q AS ( SELECT hadm_id, loop_dose, NTILE(4) OVER (ORDER BY loop_dose) AS qtile FROM loop_rx ), aki_hadm AS ( SELECT DISTINCT d.hadm_id FROM DIAGNOSES_ICD d WHERE (d.icd_version = 10 AND d.icd_code LIKE 'N17%') OR (d.icd_version = 9 AND d.icd_code LIKE '584%') ) SELECT 'Q' || q.qtile AS dose_quartile, COUNT(DISTINCT q.hadm_id) AS n_hadm, COUNT(DISTINCT CASE WHEN a.hadm_id IS NOT NULL THEN q.hadm_id END) AS n_aki_hadm, ROUND(100 * COUNT(DISTINCT CASE WHEN a.hadm_id IS NOT NULL THEN q.hadm_id END) / NULLIF(COUNT(DISTINCT q.hadm_id), 0), 2) AS aki_diagnosis_rate_pct FROM dose_q q LEFT JOIN aki_hadm a ON a.hadm_id = q.hadm_id GROUP BY q.qtile ORDER BY q.qtile","WITH loop_rx AS ( 
+    SELECT p.HADM_ID, SUM(NVL(p.doses_per_24_hrs, 0)) AS loop_dose 
+    FROM PRESCRIPTIONS p 
+    WHERE p.HADM_ID IS NOT NULL 
+    AND (LOWER(p.drug) LIKE '%furosemide%' OR LOWER(p.drug) LIKE '%bumetanide%' OR LOWER(p.drug) LIKE '%torsemide%' OR LOWER(p.drug) LIKE '%ethacrynic%' OR LOWER(p.drug) LIKE '%loop diuretic%') 
+    GROUP BY p.HADM_ID 
+), 
+dose_q AS ( 
+    SELECT HADM_ID, loop_dose, NTILE(4) OVER (ORDER BY loop_dose) AS qtile 
+    FROM loop_rx 
+), 
+aki_hadm AS ( 
+    SELECT DISTINCT d.HADM_ID 
+    FROM DIAGNOSES_ICD d 
+    WHERE (d.icd_version = 10 AND d.icd_code LIKE 'N17%') 
+    OR (d.icd_version = 9 AND d.icd_code LIKE '584%') 
+) 
+SELECT 'Q' || q.qtile AS dose_quartile, 
+    COUNT(DISTINCT q.HADM_ID) AS n_hadm, 
+    COUNT(DISTINCT CASE WHEN a.HADM_ID IS NOT NULL THEN q.HADM_ID END) AS n_aki_hadm, 
+    ROUND(100 * COUNT(DISTINCT CASE WHEN a.HADM_ID IS NOT NULL THEN q.HADM_ID END) / NULLIF(COUNT(DISTINCT q.HADM_ID), 0), 2) AS aki_diagnosis_rate_pct 
+FROM dose_q q 
+LEFT JOIN aki_hadm a ON a.HADM_ID = q.HADM_ID 
+GROUP BY q.qtile 
+ORDER BY q.qtile",,,True,True,4,4
+12,ICU 첫 병동별 건수를 보여줘,match,"SELECT FIRST_CAREUNIT, COUNT(*) AS cnt FROM ICUSTAYS WHERE FIRST_CAREUNIT IS NOT NULL GROUP BY FIRST_CAREUNIT ORDER BY cnt DESC","SELECT FIRST_CAREUNIT, COUNT(*) AS cnt FROM ICUSTAYS WHERE FIRST_CAREUNIT IS NOT NULL GROUP BY FIRST_CAREUNIT ORDER BY cnt DESC",,,True,True,16,16
+13,Top 10 stays by total output value,match,"SELECT * FROM ( SELECT STAY_ID, SUM(VALUE) AS total_output FROM OUTPUTEVENTS WHERE VALUE IS NOT NULL GROUP BY STAY_ID ORDER BY total_output DESC ) WHERE ROWNUM <= 10","SELECT * FROM (SELECT * FROM ( SELECT STAY_ID, SUM(VALUE) AS total_output FROM OUTPUTEVENTS WHERE VALUE IS NOT NULL GROUP BY STAY_ID ORDER BY total_output DESC )) WHERE ROWNUM <= 10",,,True,True,10,10
+14,Count medication administrations by medication name,exec_error,"SELECT * FROM ( SELECT MEDICATION, COUNT(*) AS cnt FROM EMAR WHERE MEDICATION IS NOT NULL GROUP BY MEDICATION ORDER BY cnt DESC ) WHERE ROWNUM <= 10","SELECT * FROM ( SELECT MEDICATION, COUNT(*) AS cnt FROM (SELECT * FROM EMAR WHERE ROWNUM <= 5000) WHERE MEDICATION IS NOT NULL GROUP BY MEDICATION ORDER BY cnt DESC ) WHERE ROWNUM <= 10","DPY-4024: call timeout of 30000 ms exceeded
+DPI-1067: call timeout of 30000 ms exceeded with ORA-03156
+ORA-03156: OCI 호출 시간이 초과되었습니다.
+도움말: https://docs.oracle.com/error-help/db/ora-03156/",,,,,
+15,Top 10 procedure titles,match,"SELECT * FROM ( SELECT d.LONG_TITLE, COUNT(*) AS cnt FROM PROCEDURES_ICD pr JOIN D_ICD_PROCEDURES d ON pr.ICD_CODE = d.ICD_CODE AND pr.ICD_VERSION = d.ICD_VERSION WHERE d.LONG_TITLE IS NOT NULL GROUP BY d.LONG_TITLE ORDER BY cnt DESC ) WHERE ROWNUM <= 10","SELECT * FROM (SELECT * FROM ( SELECT d.LONG_TITLE, COUNT(*) AS cnt FROM PROCEDURES_ICD pr JOIN D_ICD_PROCEDURES d ON pr.ICD_CODE = d.ICD_CODE AND pr.ICD_VERSION = d.ICD_VERSION WHERE d.LONG_TITLE IS NOT NULL GROUP BY d.LONG_TITLE ORDER BY cnt DESC )) WHERE ROWNUM <= 10",,,True,True,10,10
+16,입원 중에 이비인후과를 거친 입원이 총 몇 건인지 알려줘.,match,SELECT COUNT(DISTINCT s.hadm_id) AS hadm_cnt FROM SERVICES s JOIN ADMISSIONS a ON a.hadm_id = s.hadm_id WHERE s.curr_service = 'ENT',SELECT COUNT(DISTINCT s.HADM_ID) AS CNT FROM SERVICES s JOIN ADMISSIONS a ON a.HADM_ID = s.HADM_ID WHERE s.curr_service = 'ENT' AND S.HADM_ID IS NOT NULL,,,True,True,1,1
+17,입원 중에 신경과를 거친 입원이 총 몇 건인지 알려줘.,mismatch,SELECT COUNT(DISTINCT s.hadm_id) AS hadm_cnt FROM SERVICES s JOIN ADMISSIONS a ON a.hadm_id = s.hadm_id WHERE s.curr_service = 'NEURO',SELECT COUNT(DISTINCT s.HADM_ID) AS CNT FROM SERVICES s JOIN ADMISSIONS a ON a.HADM_ID = s.HADM_ID WHERE s.curr_service = 'NMED' AND S.HADM_ID IS NOT NULL,,,False,False,1,1
+18,"환자가 어디에서/어떤 경로로 입원했는지(입원 경로)별로 입원 건수를 세고, 많은 순으로 20개 보여줘",match,"SELECT a.admission_location, COUNT(*) AS hadm_cnt FROM ADMISSIONS a JOIN PATIENTS p ON p.subject_id = a.subject_id GROUP BY a.admission_location ORDER BY hadm_cnt DESC FETCH FIRST 20 ROWS ONLY","SELECT * FROM (SELECT ADMISSION_LOCATION, COUNT(*) AS CNT FROM ADMISSIONS WHERE ADMISSION_LOCATION IS NOT NULL GROUP BY ADMISSION_LOCATION ORDER BY CNT DESC) WHERE ROWNUM <= 20",,,True,True,11,11
+19,Top 10 lab test labels by frequency,exec_error,"SELECT * FROM ( SELECT d.LABEL, COUNT(*) AS cnt FROM LABEVENTS l JOIN D_LABITEMS d ON l.ITEMID = d.ITEMID WHERE d.LABEL IS NOT NULL GROUP BY d.LABEL ORDER BY cnt DESC ) WHERE ROWNUM <= 10","SELECT * FROM (SELECT * FROM ( SELECT d.LABEL, COUNT(*) AS cnt FROM LABEVENTS l JOIN D_LABITEMS d ON l.ITEMID = d.ITEMID WHERE d.LABEL IS NOT NULL GROUP BY d.LABEL ORDER BY cnt DESC )) WHERE ROWNUM <= 10","DPY-4024: call timeout of 30000 ms exceeded
+DPI-1067: call timeout of 30000 ms exceeded with ORA-03156
+ORA-03156: OCI 호출 시간이 초과되었습니다.
+도움말: https://docs.oracle.com/error-help/db/ora-03156/","DPY-4024: call timeout of 30000 ms exceeded
+DPI-1067: call timeout of 30000 ms exceeded with ORA-03156
+ORA-03156: OCI 호출 시간이 초과되었습니다.
+도움말: https://docs.oracle.com/error-help/db/ora-03156/",,,,
+20,입원 중 병동 이동이 총 몇 번 있었는지 입원별로 계산해줘.,match,"SELECT hadm_id, COUNT(*) AS transfer_cnt FROM TRANSFERS GROUP BY hadm_id","SELECT HADM_ID, COUNT(*) AS CNT FROM TRANSFERS GROUP BY HADM_ID",,,True,True,5000,5000
+21,특정 진단코드가 있는 입원만 골라서 코호트를 만들고 싶어(예: I50% 심부전).,mismatch,"SELECT DISTINCT d.hadm_id, d.subject_id, d.icd_code, d.icd_version FROM DIAGNOSES_ICD d WHERE d.icd_code LIKE 'I50%'","SELECT DISTINCT a.HADM_ID, a.SUBJECT_ID FROM ADMISSIONS a JOIN DIAGNOSES_ICD d ON a.HADM_ID = d.HADM_ID WHERE d.icd_code LIKE 'I50%' AND d.icd_version = 10",,,False,False,5000,5000
+22,Medication administrations with dose given,exec_error,"SELECT e.MEDICATION, d.DOSE_GIVEN, d.DOSE_GIVEN_UNIT FROM EMAR e JOIN EMAR_DETAIL d ON e.SUBJECT_ID = d.SUBJECT_ID AND e.EMAR_ID = d.EMAR_ID AND e.EMAR_SEQ = d.EMAR_SEQ WHERE e.MEDICATION IS NOT NULL AND d.DOSE_GIVEN IS NOT NULL AND ROWNUM <= 100","SELECT e.MEDICATION, d.DOSE_GIVEN, d.DOSE_GIVEN_UNIT FROM (SELECT * FROM EMAR WHERE ROWNUM <= 5000) e JOIN (SELECT * FROM EMAR_DETAIL WHERE ROWNUM <= 5000) d ON e.SUBJECT_ID = d.SUBJECT_ID AND e.EMAR_ID = d.EMAR_ID AND e.EMAR_SEQ = d.EMAR_SEQ WHERE e.MEDICATION IS NOT NULL AND d.DOSE_GIVEN IS NOT NULL","DPY-4024: call timeout of 30000 ms exceeded
+DPI-1067: call timeout of 30000 ms exceeded with ORA-03156
+ORA-03156: OCI 호출 시간이 초과되었습니다.
+도움말: https://docs.oracle.com/error-help/db/ora-03156/",,,,,
+23,입원 중 사망한 환자는 사망 시점(deathtime)도 같이 포함해서 뽑아줘.,mismatch,"SELECT hadm_id, subject_id, hospital_expire_flag, deathtime FROM ADMISSIONS WHERE hospital_expire_flag = 1","SELECT HADM_ID, SUBJECT_ID, DEATHTIME FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG = 1",,,False,False,5000,5000
+24,입원 유형(응급/예약/긴급 등)별로 병원 사망률이 어떻게 다른지 알려줘.,match,"SELECT a.admission_type, COUNT(*) AS hadm_cnt, AVG(a.hospital_expire_flag) AS hosp_mortality_rate FROM ADMISSIONS a JOIN PATIENTS p ON p.subject_id = a.subject_id GROUP BY a.admission_type ORDER BY hosp_mortality_rate DESC FETCH FIRST 20 ROWS ONLY","SELECT ADMISSION_TYPE, COUNT(*) AS ADMISSION_COUNT, AVG(HOSPITAL_EXPIRE_FLAG) AS HOSPITAL_MORTALITY_RATE FROM ADMISSIONS WHERE HOSPITAL_EXPIRE_FLAG IS NOT NULL GROUP BY ADMISSION_TYPE",,,True,True,9,9
+25,중환자실 입원 기간동안 norepinephrine이 언제부터 언제까지 어떤 속도로 들어갔는지(시작/종료/속도) 타임라인 형태로 보여줘.,match,"WITH norepi_item AS ( SELECT itemid FROM D_ITEMS WHERE LOWER(label) LIKE '%norepinephrine%' ) SELECT ie.stay_id, ie.starttime, ie.endtime, ie.rate, ie.rateuom FROM INPUTEVENTS ie JOIN norepi_item ni ON ni.itemid = ie.itemid WHERE ie.rate IS NOT NULL ORDER BY ie.stay_id, ie.starttime","WITH norepi_item AS ( 
+    SELECT itemid 
+    FROM D_ITEMS 
+    WHERE LOWER(label) LIKE '%norepinephrine%' 
+) 
+SELECT ie.STAY_ID, ie.starttime, ie.endtime, ie.rate, ie.rateuom 
+FROM INPUTEVENTS ie 
+JOIN norepi_item ni ON ni.itemid = ie.itemid 
+WHERE ie.rate IS NOT NULL 
+ORDER BY ie.STAY_ID, ie.starttime",,,True,True,5000,5000
+26,"성인 환자만 대상으로 해서, 환자마다 첫 번째 입원 기록만 남겨서 코호트를 만들어줘.",match,"WITH first_admit AS ( SELECT subject_id, MIN(admittime) AS first_admittime FROM ADMISSIONS GROUP BY subject_id ) SELECT a.subject_id, a.hadm_id, a.admittime, a.dischtime, p.anchor_age FROM ADMISSIONS a JOIN first_admit f ON f.subject_id = a.subject_id AND f.first_admittime = a.admittime JOIN PATIENTS p ON p.subject_id = a.subject_id WHERE p.anchor_age >= 18","WITH first_admit AS ( 
+    SELECT SUBJECT_ID, MIN(admittime) AS first_admittime 
+    FROM ADMISSIONS 
+    GROUP BY SUBJECT_ID 
+) 
+SELECT a.SUBJECT_ID, a.HADM_ID, a.admittime, a.dischtime, p.anchor_age 
+FROM ADMISSIONS a 
+JOIN first_admit f ON f.SUBJECT_ID = a.SUBJECT_ID AND f.first_admittime = a.admittime 
+JOIN PATIENTS p ON p.SUBJECT_ID = a.SUBJECT_ID 
+WHERE p.anchor_age >= 18",,,True,True,5000,5000
+27,Top 10 stays by total input amount,match,"SELECT * FROM ( SELECT STAY_ID, SUM(AMOUNT) AS total_amount FROM INPUTEVENTS WHERE AMOUNT IS NOT NULL GROUP BY STAY_ID ORDER BY total_amount DESC ) WHERE ROWNUM <= 10","SELECT * FROM (SELECT * FROM ( SELECT STAY_ID, SUM(AMOUNT) AS total_amount FROM INPUTEVENTS WHERE AMOUNT IS NOT NULL GROUP BY STAY_ID ORDER BY total_amount DESC )) WHERE ROWNUM <= 10",,,True,True,10,10
+28,입원 중 푸로세미드 처방이 있었던 입원이 몇 건인지 알려줘.,match,SELECT COUNT(DISTINCT p.hadm_id) AS hadm_cnt FROM PRESCRIPTIONS p JOIN ADMISSIONS a ON a.hadm_id = p.hadm_id WHERE LOWER(p.drug) LIKE '%furosemide%',SELECT COUNT(DISTINCT p.HADM_ID) AS CNT FROM PRESCRIPTIONS p JOIN ADMISSIONS a ON a.HADM_ID = p.HADM_ID WHERE LOWER(p.drug) LIKE '%furosemide%' AND P.HADM_ID IS NOT NULL,,,True,True,1,1
+29,혈액투석 catheter 삽입 건수를 연도별로 보여줘.,match,"WITH hd_cath_events AS ( SELECT p.SUBJECT_ID, p.HADM_ID, p.STAY_ID, p.STARTTIME, p.ITEMID, di.LABEL FROM PROCEDUREEVENTS p JOIN D_ITEMS di ON p.ITEMID = di.ITEMID WHERE p.STARTTIME IS NOT NULL AND (((UPPER(di.LABEL) LIKE '%DIALYSIS%' AND UPPER(di.LABEL) LIKE '%CATH%') OR (UPPER(di.LABEL) LIKE '%HD%' AND UPPER(di.LABEL) LIKE '%CATH%') OR UPPER(di.LABEL) LIKE '%HEMODIALYSIS%') AND (UPPER(di.LABEL) LIKE '%INSERT%' OR UPPER(di.LABEL) LIKE '%PLAC%' OR UPPER(di.LABEL) LIKE '%INTRODUC%' OR UPPER(di.LABEL) LIKE '%NEW%' OR UPPER(di.LABEL) LIKE '%START%' OR UPPER(di.LABEL) LIKE '%CATHETER%') AND UPPER(di.LABEL) NOT LIKE '%PERITONEAL%' AND UPPER(di.LABEL) NOT LIKE '%AV FISTULA%' AND UPPER(di.LABEL) NOT LIKE '%GRAFT%') ), hd_cath_dedup AS ( SELECT DISTINCT SUBJECT_ID, HADM_ID, STAY_ID, ITEMID, STARTTIME FROM hd_cath_events ) SELECT EXTRACT(YEAR FROM a.ADMITTIME) AS ADMIT_YEAR, COUNT(*) AS N_HD_CATH_INSERT_EVENTS FROM hd_cath_dedup e JOIN ADMISSIONS a ON e.HADM_ID = a.HADM_ID GROUP BY EXTRACT(YEAR FROM a.ADMITTIME) ORDER BY ADMIT_YEAR","WITH hd_cath_events AS ( 
+    SELECT p.SUBJECT_ID, p.HADM_ID, p.STAY_ID, p.STARTTIME, p.ITEMID, di.LABEL 
+    FROM PROCEDUREEVENTS p 
+    JOIN D_ITEMS di ON p.ITEMID = di.ITEMID 
+    WHERE p.STARTTIME IS NOT NULL 
+    AND (((UPPER(di.LABEL) LIKE '%DIALYSIS%' AND UPPER(di.LABEL) LIKE '%CATH%') 
+    OR (UPPER(di.LABEL) LIKE '%HD%' AND UPPER(di.LABEL) LIKE '%CATH%') 
+    OR UPPER(di.LABEL) LIKE '%HEMODIALYSIS%') 
+    AND (UPPER(di.LABEL) LIKE '%INSERT%' OR UPPER(di.LABEL) LIKE '%PLAC%' 
+    OR UPPER(di.LABEL) LIKE '%INTRODUC%' OR UPPER(di.LABEL) LIKE '%NEW%' 
+    OR UPPER(di.LABEL) LIKE '%START%' OR UPPER(di.LABEL) LIKE '%CATHETER%') 
+    AND UPPER(di.LABEL) NOT LIKE '%PERITONEAL%' 
+    AND UPPER(di.LABEL) NOT LIKE '%AV FISTULA%' 
+    AND UPPER(di.LABEL) NOT LIKE '%GRAFT%') 
+), 
+hd_cath_dedup AS ( 
+    SELECT DISTINCT SUBJECT_ID, HADM_ID, STAY_ID, ITEMID, STARTTIME 
+    FROM hd_cath_events 
+) 
+SELECT EXTRACT(YEAR FROM a.ADMITTIME) AS ADMIT_YEAR, 
+       COUNT(*) AS CNT 
+FROM hd_cath_dedup e 
+JOIN ADMISSIONS a ON e.HADM_ID = a.HADM_ID 
+GROUP BY EXTRACT(YEAR FROM a.ADMITTIME) 
+ORDER BY ADMIT_YEAR",,,True,True,40,40
+30,만성 신부전(N18로 시작) 진단이 있는 입원이 월별로 얼마나 있었는지 알려줘.,mismatch,"SELECT TRUNC(a.admittime, 'MM') AS admit_month, COUNT(DISTINCT d.hadm_id) AS hadm_cnt FROM DIAGNOSES_ICD d JOIN ADMISSIONS a ON a.hadm_id = d.hadm_id WHERE d.icd_code LIKE 'N18%' GROUP BY TRUNC(a.admittime, 'MM') ORDER BY admit_month FETCH FIRST 120 ROWS ONLY","SELECT TRUNC(a.admittime, 'MM') AS admit_month, COUNT(DISTINCT d.HADM_ID) AS CNT FROM DIAGNOSES_ICD d JOIN ADMISSIONS a ON a.HADM_ID = d.HADM_ID WHERE d.icd_code LIKE 'N18%' AND d.icd_version = 10 AND D.HADM_ID IS NOT NULL GROUP BY TRUNC(a.admittime, 'MM') ORDER BY admit_month",,,False,False,120,1242
