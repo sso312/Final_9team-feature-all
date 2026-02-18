@@ -1,112 +1,122 @@
-# Text-to-SQL 평가 노트 (300문항, No-Leak)
+﻿# text-to-sql 변경 정리 (local `feature-clean` vs remote `origin/feature`)
 
-## 1) 평가 설정
+## 1) 비교 기준
+- 기준 브랜치(원격): `origin/feature` (`898579b080e2`)
+- 로컬 기준: `feature-clean` `HEAD` (`afb22ba29b69`)
+- 기준 커밋 메시지: `all_01` (작성자 `sso312`, `2026-02-18T20:05:20+09:00`)
+- 비교 명령: `git diff --name-status origin/feature -- text-to-sql`
 
-- 데이터셋: `var/metadata/mimic_eval_300_noleak.jsonl` (300문항)
-- 실행 모드: `service_pipeline`
-- DB 타임아웃: `30초`
-- Row cap: `5000`
-- 기준 리포트: `var/logs/eval_current_300_noleak.jsonl`
-- 최신 리포트: `var/logs/eval_after_patch_300_noleak_latest.jsonl`
+## 2) 전체 차이 요약
+- 변경 파일 수: 총 `36개`
+- 상태별 개수: `M 20`, `A 6`, `D 10`
+- 라인 변화량: `+1713 / -6512`
 
-## 2) 이번 측정에 사용한 파이프라인 구조
+## 3) 파일 단위 차이
+### Added (A)
+- `text-to-sql/scripts/build_external_rag_docs.py`
+- `text-to-sql/scripts/build_table_value_profiles.py`
+- `text-to-sql/var/metadata/README.md`
+- `text-to-sql/var/metadata/external_rag_docs.jsonl`
+- `text-to-sql/var/metadata/table_value_profile_summary.json`
+- `text-to-sql/var/metadata/table_value_profiles.jsonl`
 
-### 생성 경로 (`run_oneshot`)
+### Deleted (D)
+- `text-to-sql/ui/app/admin/page.tsx`
+- `text-to-sql/ui/app/ask/page.tsx`
+- `text-to-sql/ui/app/globals.css`
+- `text-to-sql/ui/app/layout.tsx`
+- `text-to-sql/ui/app/page.tsx`
+- `text-to-sql/ui/app/results/[qid]/page.tsx`
+- `text-to-sql/ui/app/review/[qid]/page.tsx`
+- `text-to-sql/ui/next.config.js`
+- `text-to-sql/ui/package.json`
+- `text-to-sql/var/metadata/mimic_eval_chunk_2b_2.jsonl`
 
-1. 선택적 Clarifier (정의 모호성 해소 목적)
-2. 선택적 한국어->영어 보조 번역
-3. Planner 의도 정규화
-4. Engineer SQL 생성
-5. 조건부 Expert 검토
-6. Postprocess + 의도 정합성 가드
+### Modified (M)
+- `text-to-sql/README.md`
+- `text-to-sql/backend/app/core/config.py`
+- `text-to-sql/backend/app/services/agents/orchestrator.py`
+- `text-to-sql/backend/app/services/agents/prompts.py`
+- `text-to-sql/backend/app/services/cost_tracker.py`
+- `text-to-sql/backend/app/services/logging_store/store.py`
+- `text-to-sql/backend/app/services/oracle/connection.py`
+- `text-to-sql/backend/app/services/policy/gate.py`
+- `text-to-sql/backend/app/services/rag/indexer.py`
+- `text-to-sql/backend/app/services/rag/retrieval.py`
+- `text-to-sql/deploy/compose/docker-compose.yml`
+- `text-to-sql/deploy/docker/Dockerfile.ui`
+- `text-to-sql/docs/PROJECT_OVERVIEW_KO.md`
+- `text-to-sql/scripts/clean_rag_metadata.py`
+- `text-to-sql/var/logs/cost_state.json`
+- `text-to-sql/var/logs/events.jsonl`
+- `text-to-sql/var/metadata/join_graph.json`
+- `text-to-sql/var/metadata/schema_catalog.json`
+- `text-to-sql/var/metadata/sql_error_repair_rules.json`
+- `text-to-sql/var/metadata/sql_examples_augmented.jsonl`
 
-### 컨텍스트 그라운딩 (RAG/context)
+## 4) 내가 한 작업 상세 정리
+### A. SQL 생성/정책/연결 안정화
+- `backend/app/core/config.py`
+  - `MONGO_VECTOR_INDEX` 기본값을 `rag_vector_index`로 지정.
+- `backend/app/services/agents/orchestrator.py`
+  - `_precheck_oneshot_sql` 추가로 정책 사전검사 예외를 래핑.
+  - `DUAL` 관련 table-scope 오류를 runtime repair로 지연 처리하는 분기 추가.
+- `backend/app/services/agents/prompts.py`
+  - 프롬프트에 `FROM DUAL` 억제 규칙 추가.
+  - `ICUSTAYS + LABEVENTS + D_LABITEMS + ADMISSIONS` 기반 lactate/mortality 질의 가이드 강화.
+- `backend/app/services/policy/gate.py`
+  - table scope 검사 시 Oracle pseudo-table `DUAL` 허용.
+- `backend/app/services/oracle/connection.py`
+  - `tcps://` 연결 실패(예: `ORA-28759`) 시 TCP DSN으로 폴백 재시도 로직 추가.
 
-- 컨텍스트 블록: `schemas`, `examples`, `templates`, `glossary`
-- 스키마 문서에는 컬럼 타입/NULL 허용 여부, PK, FK 정보 포함
-- 소스 파일:
-  - `var/metadata/schema_catalog.json`
-  - `var/metadata/join_graph.json`
+### B. 비용/로그 저장소 고도화
+- `backend/app/services/cost_tracker.py`
+  - 파일 저장만 쓰던 구조에서 runtime `state_store` 연동 지원 추가.
+  - `cost_state`, `budget_config`를 store 사용 가능하도록 key 기반 persist/load 분기 추가.
+- `backend/app/services/logging_store/store.py`
+  - 이벤트 로그를 MongoDB(`app_events`)에 저장/조회/치환하는 경로 추가.
+  - Mongo 실패 시 기존 JSONL 파일 방식으로 자동 폴백 유지.
 
-### 실행/복구 경로 (`query.run_query`)
+### C. RAG 컨텍스트 확장
+- `backend/app/services/rag/indexer.py`
+  - `external_rag_docs.jsonl`를 glossary 소스로 병합.
+  - `table_value_profiles.jsonl`를 `table_profile` 문서로 색인.
+- `backend/app/services/rag/retrieval.py`
+  - `table_profile` 타입 캐시/검색/중복제거/스코어링 경로 추가.
+  - 최종 glossary 컨텍스트에 `table_profile` 히트를 병합하도록 변경.
 
-1. 정책 사전 점검(Policy precheck)
-2. SQL 실행
-3. 실패 시: `learned_rule -> template_repair -> llm_repair`
-4. 선택적 zero-result 복구 경로
+### D. 스크립트/메타데이터 파이프라인 추가
+- `scripts/build_external_rag_docs.py` (신규)
+  - `derived_variables.json`, `mimiciv_sql_metadata.json`를 읽어 `external_rag_docs.jsonl` 생성.
+- `scripts/build_table_value_profiles.py` (신규)
+  - Oracle 메타/샘플 스캔으로 low-cardinality value profile 생성.
+  - 결과를 `table_value_profiles.jsonl`로 출력하고 테이블 fallback 컬럼도 보강.
+- `scripts/clean_rag_metadata.py`
+  - `sql_examples_augmented.jsonl` dedupe 대상 추가.
+  - `table_value_profiles.jsonl` dedupe 로직 추가.
 
-## 3) 재평가 전에 추가한 내용
+### E. 배포/UI/운영 데이터 정리
+- `deploy/compose/docker-compose.yml`
+  - API Mongo 변수의 compose fallback 제거(환경파일 기반으로 고정).
+  - UI에 `VIS_API_BASE_URL`/`extra_hosts(host.docker.internal)` 추가.
+- `deploy/docker/Dockerfile.ui`
+  - `VIS_API_BASE_URL` build arg/env 추가.
+- `text-to-sql/ui/*` 삭제
+  - 레거시 내부 UI 일괄 제거(현재는 repo root UI 사용 전제로 정리).
+- `var/logs/events.jsonl`
+  - 로그 라인 수 `3160 -> 99`로 축소 정리.
+- `var/logs/cost_state.json`
+  - 누적 비용 상태 갱신(`total_krw: 6022 -> 6088`).
 
-### A. Oracle 연결 안정화
+### F. 메타데이터 파일 변경 포인트
+- `var/metadata/external_rag_docs.jsonl` 추가(33 라인).
+- `var/metadata/table_value_profiles.jsonl` 추가(66 라인).
+- `var/metadata/table_value_profile_summary.json` 추가(24개 테이블 커버리지 요약).
+- `var/metadata/sql_examples_augmented.jsonl` 신규 예시 2건 추가.
+- `var/metadata/sql_error_repair_rules.json`에 `no_rows_returned` repair rule 1건 추가.
+- `var/metadata/schema_catalog.json`이 `owner=TEAM9_USER`, `tables={}` 상태로 축소됨.
+- `var/metadata/join_graph.json`이 `owner=TEAM9_USER`, `edges=[]` 상태로 축소됨.
 
-- 파일: `backend/app/services/oracle/connection.py`
-- 추가 로직:
-  - 로컬 Instant Client 디렉터리 자동 탐지
-  - 클라이언트 라이브러리 존재 시 Thick 모드 자동 초기화
-  - 폴백 동작 유지
-- 이유:
-  - 이전 실행은 `DPY-3001` 영향이 컸음 (thin 모드에서 native network encryption/data integrity 처리 불가)
-
-### B. 평가 하네스 budget gate 우회 (평가 전용)
-
-- 파일: `scripts/eval_questions.py`
-- 추가 플래그: `--respect-budget-gate`
-- `service_pipeline` 평가 기본 동작: 프로세스 내부에서 budget gate를 임시 우회해 `Budget limit exceeded`로 300문항이 중간 종료되지 않도록 처리
-- 범위: 평가 스크립트 전용 (운영 API 동작에는 미적용)
-
-### C. 이번 실행에 포함된 기존 구조 개선
-
-- Oracle 에러를 구조화 파싱(`error_code`, identifier/group-by 힌트)하여 repair LLM에 전달
-- 스키마 그라운딩 텍스트 강화(PK/FK/NULL 정보)
-- 일반 흐름에서 Planner 의도 정규화 상시 적용
-
-## 4) 전/후 비교 (동일 300세트)
-
-| 지표 | 이전 | 최신 | 변화량 |
-| --- | ---: | ---: | ---: |
-| total | 300 | 300 | 0 |
-| executed_both | 252 | 266 | +14 |
-| match | 179 | 201 | +22 |
-| mismatch | 73 | 65 | -8 |
-| exec_error | 44 | 33 | -11 |
-| no_generated_sql | 0 | 1 | +1 |
-| accuracy | 0.7103 | 0.7556 | +0.0453 |
-| exec_success_rate | 0.8400 | 0.8867 | +0.0467 |
-| row_accuracy | 0.7103 | 0.7406 | +0.0303 |
-| col_accuracy | 0.8730 | 0.8872 | +0.0142 |
-| demo_used | 0 | 0 | 0 |
-
-## 5) 정확도가 오른 이유
-
-- 정확도 향상은 연결 이슈보다 **SQL 생성/복구 로직 개선** 효과가 큼
-- Oracle 에러를 구조화(`error_code`, invalid identifier, group-by 힌트)해서 LLM repair 입력 품질을 높임
-- `ORA-00904` 대응 템플릿을 강화해 alias 불일치(`CNT` <-> `*_COUNT`)와 alias scope 오류를 자동 복구
-- Postprocess에서 질문에 없는 Top-N 제한(`ROWNUM <= 10`)을 제거하고, 사용자가 명시한 경우에만 Top-N을 적용
-- `SELECT DISTINCT ... (sample)` 계열 질문은 정책에서 WHERE 예외를 허용해 불필요한 `oneshot_error`를 감소
-- 집계 alias 정합화(`AVG/STDDEV(alias)`)를 넣어 실행 오류를 줄이고 결과 일치율을 개선
-- 프롬프트에서 분포형 질문 기본 동작을 “전체 그룹 결과”로 바꿔 과도한 축약 출력으로 인한 mismatch를 완화
-- 이번 실행 순효과:
-  - 실행 성공 증가(`executed_both +14`)
-  - 정확 일치 증가(`match +22`)
-  - 실행 실패 감소(`exec_error -11`)
-
-## 6) 재현 명령
-
-### 300문항 재평가 실행 (service pipeline)
-
-```bash
-cd text-to-sql
-python -B scripts/eval_questions.py \
-  --input var/metadata/mimic_eval_300_noleak.jsonl \
-  --output var/logs/eval_after_patch_300_noleak_latest.jsonl \
-  --execution-mode service_pipeline \
-  --ignore-order \
-  --max 300
-```
-
-### 요약 집계
-
-```bash
-python -B scripts/eval_report_summary.py --input var/logs/eval_current_300_noleak.jsonl
-python -B scripts/eval_report_summary.py --input var/logs/eval_after_patch_300_noleak_latest.jsonl
-```
+## 5) 참고
+- `docs/PROJECT_OVERVIEW_KO.md`는 이번 변경에서 한글 인코딩이 깨진 상태로 변경됨(문서 복구 필요).
+- 원격 `feature-all` 업로드를 위해 이 README 변경을 별도 커밋/푸시함.
