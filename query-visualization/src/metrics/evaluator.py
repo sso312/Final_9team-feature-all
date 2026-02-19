@@ -24,44 +24,22 @@ def _safe_rate(numerator: int, denominator: int) -> float:
     return round((numerator / denominator) * 100.0, 2)
 
 
-def evaluate_cases(cases: List[EvalCase], *, include_insight: bool = True) -> Dict[str, Any]:
+def evaluate_cases(cases: List[EvalCase]) -> Dict[str, Any]:
     results: List[Dict[str, Any]] = []
     for case in cases:
         df = pd.DataFrame(case.rows)
-        try:
-            response = analyze_and_visualize(
-                case.user_query,
-                case.sql,
-                df,
-                request_id=f"eval-{case.name}",
-                include_insight=include_insight,
-            )
-            renderable = any(card.figure_json for card in response.analyses)
-            failure_reasons = list(response.failure_reasons or [])
-            results.append(
-                {
-                    "name": case.name,
-                    "renderable": renderable,
-                    "fallback_used": response.fallback_used,
-                    "total_latency_ms": response.total_latency_ms or 0.0,
-                    "failure_count": len(failure_reasons),
-                    "failure_reasons": failure_reasons,
-                    "attempt_count": response.attempt_count,
-                }
-            )
-        except Exception as exc:
-            reason = f"analysis_exception: {str(exc)}"
-            results.append(
-                {
-                    "name": case.name,
-                    "renderable": False,
-                    "fallback_used": False,
-                    "total_latency_ms": 0.0,
-                    "failure_count": 1,
-                    "failure_reasons": [reason],
-                    "attempt_count": 1,
-                }
-            )
+        response = analyze_and_visualize(case.user_query, case.sql, df, request_id=f"eval-{case.name}")
+        renderable = any(card.figure_json for card in response.analyses)
+        results.append(
+            {
+                "name": case.name,
+                "renderable": renderable,
+                "fallback_used": response.fallback_used,
+                "total_latency_ms": response.total_latency_ms or 0.0,
+                "failure_count": len(response.failure_reasons),
+                "attempt_count": response.attempt_count,
+            }
+        )
 
     success = sum(1 for r in results if r["renderable"])
     fallback = sum(1 for r in results if r["fallback_used"])

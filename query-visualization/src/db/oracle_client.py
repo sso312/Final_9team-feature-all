@@ -6,22 +6,12 @@
 from __future__ import annotations
 
 import os
-import re
 from contextlib import contextmanager
 from typing import Any, Dict, List, Optional
 
 import oracledb
 
 from src.config.db_config import get_oracle_config
-
-
-def _apply_default_schema(cur: Any) -> None:
-    schema = str(os.getenv("ORACLE_DEFAULT_SCHEMA") or "").strip()
-    if not schema:
-        return
-    if not re.fullmatch(r"[A-Za-z0-9_$#]+", schema):
-        raise RuntimeError("ORACLE_DEFAULT_SCHEMA contains invalid characters")
-    cur.execute(f"ALTER SESSION SET CURRENT_SCHEMA = {schema}")
 
 
 # 입력: 없음
@@ -66,7 +56,6 @@ def fetch_all(
     with get_connection() as conn:
         cur = conn.cursor()
         cur.arraysize = fetch_size
-        _apply_default_schema(cur)
         cur.execute(sql, params or {})
         columns = [col[0].lower() for col in cur.description]
         rows = cur.fetchall()
@@ -83,7 +72,6 @@ def execute(
     """DML 실행 후 영향받은 row count 반환."""
     with get_connection() as conn:
         cur = conn.cursor()
-        _apply_default_schema(cur)
         cur.execute(sql, params or {})
         conn.commit()
         return cur.rowcount

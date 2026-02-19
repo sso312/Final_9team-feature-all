@@ -7,14 +7,14 @@ from time import perf_counter
 from typing import Any, Dict, List, Optional
 
 import pandas as pd
+from pandas.api import types as pdt
 from dotenv import load_dotenv
 from openai import OpenAI
 
 from src.agent import chart_rule_engine, code_generator, intent_extractor, retrieval
-from src.config.llm_config import OPENAI_MODEL, OPENAI_TIMEOUT_SEC
+from src.config.llm_config import OPENAI_MODEL
 from src.db.schema_introspect import summarize_dataframe_schema
 from src.models.chart_spec import AnalysisCard, ChartSpec, VisualizationResponse
-from src.utils.llm_guard import run_with_llm_slot
 from src.utils.logging import log_event
 
 _DOTENV_PATH = Path(__file__).resolve().parents[2] / ".env"
@@ -86,6 +86,21 @@ def _stats_snapshot(df: pd.DataFrame) -> Dict[str, Dict[str, float]]:
             "mean": float(series.mean()),
         }
     return stats
+
+
+def _numeric_columns_for_visualization(df: pd.DataFrame) -> List[str]:
+    numeric_cols: List[str] = []
+    for col in df.columns:
+        series = df[col]
+        if pdt.is_bool_dtype(series):
+            continue
+        if pdt.is_numeric_dtype(series):
+            numeric_cols.append(col)
+            continue
+        coerced = pd.to_numeric(series, errors="coerce")
+        if coerced.notna().any():
+            numeric_cols.append(col)
+    return numeric_cols
 
 
 def _fallback_insight(user_query: str, df: pd.DataFrame, analyses: List[AnalysisCard]) -> str:
@@ -193,7 +208,7 @@ def _llm_generate_insight(
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY가 설정되어 있지 않습니다.")
 
-    client = OpenAI(api_key=api_key, timeout=OPENAI_TIMEOUT_SEC)
+    client = OpenAI(api_key=api_key)
     analysis_briefs = [
         {
             "chart_type": a.chart_spec.chart_type if a.chart_spec else None,
@@ -226,8 +241,7 @@ def _llm_generate_insight(
     last_error: Optional[Exception] = None
     for max_rows in (20, 8):
         try:
-            response = run_with_llm_slot(
-                client.responses.create,
+            response = client.responses.create(
                 model=model_name,
                 input=[
                     {"role": "system", "content": "너는 임상 데이터 분석 인사이트 작성 도우미다."},
@@ -250,7 +264,6 @@ def analyze_and_visualize(
     df: pd.DataFrame,
     *,
     request_id: Optional[str] = None,
-    include_insight: bool = True,
 ) -> VisualizationResponse:
     stage_latency_ms: Dict[str, float] = {}
     t0 = perf_counter()
@@ -271,6 +284,40 @@ def analyze_and_visualize(
     s = perf_counter()
     df_schema = summarize_schema(df)
     _tick("schema_summary", s)
+
+    s = perf_counter()
+    numeric_columns = _numeric_columns_for_visualization(df)
+    _tick("numeric_guard", s)
+    if not numeric_columns:
+        _record_failure(failure_reasons, "no_numeric_columns: visualization_skipped")
+        insight = (
+            "SQL 결과 컬럼에 수치형 데이터가 없어 시각화를 생성하지 않았습니다. "
+            "COUNT/AVG/SUM 같은 수치형 컬럼을 포함해 다시 실행해 주세요."
+        )
+        total_latency_ms = round((perf_counter() - t0) * 1000.0, 2)
+        log_event(
+            "analysis.skip.no_numeric_columns",
+            {
+                "request_id": request_id,
+                "row_count": len(df),
+                "column_count": len(df.columns),
+                "total_latency_ms": total_latency_ms,
+                "stage_latency_ms": stage_latency_ms,
+            },
+        )
+        return VisualizationResponse(
+            sql=sql,
+            table_preview=df.head(20).to_dict(orient="records"),
+            analyses=[],
+            insight=insight,
+            fallback_used=False,
+            fallback_stage="no_numeric_columns",
+            failure_reasons=failure_reasons,
+            attempt_count=attempt_count,
+            request_id=request_id,
+            total_latency_ms=total_latency_ms,
+            stage_latency_ms=stage_latency_ms,
+        )
 
     s = perf_counter()
     rag = retrieval.retrieve_context(user_query, df_schema)
@@ -322,18 +369,12 @@ def analyze_and_visualize(
         _tick("plan_codegen_relaxed", s)
 
     s = perf_counter()
-    if include_insight:
-        try:
-            insight = _llm_generate_insight(user_query, sql, df, analyses, df_schema)
-            insight_status = "ready"
-        except Exception as exc:
-            log_event("analysis.insight.error", {"request_id": request_id, "error": str(exc)}, level="error")
-            _record_failure(failure_reasons, f"insight_error: {str(exc)}")
-            insight = _fallback_insight(user_query, df, analyses)
-            insight_status = "fallback"
-    else:
-        insight = None
-        insight_status = "deferred"
+    try:
+        insight = _llm_generate_insight(user_query, sql, df, analyses, df_schema)
+    except Exception as exc:
+        log_event("analysis.insight.error", {"request_id": request_id, "error": str(exc)}, level="error")
+        _record_failure(failure_reasons, f"insight_error: {str(exc)}")
+        insight = _fallback_insight(user_query, df, analyses)
     _tick("insight", s)
 
     total_latency_ms = round((perf_counter() - t0) * 1000.0, 2)
@@ -361,6 +402,5 @@ def analyze_and_visualize(
         request_id=request_id,
         total_latency_ms=total_latency_ms,
         stage_latency_ms=stage_latency_ms,
-        insight_status=insight_status,
     )
 

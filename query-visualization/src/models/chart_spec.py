@@ -23,6 +23,7 @@ class ChartSpec(BaseModel):
     bar_mode: Optional[str] = None
     orientation: Optional[str] = None
     series_cols: Optional[List[str]] = None
+    max_categories: Optional[int] = None
     title: Optional[str] = None
     x_title: Optional[str] = None
     y_title: Optional[str] = None
@@ -56,8 +57,6 @@ class VisualizationResponse(BaseModel):
     analyses: List[AnalysisCard]
     # 통합 분석 인사이트(LLM 생성)
     insight: Optional[str] = None
-    # insight 처리 상태: ready | fallback | deferred
-    insight_status: Optional[str] = None
     # fallback 경로가 사용되었는지 여부
     fallback_used: bool = False
     # fallback 단계(normal 실패 후 retry_relaxed/minimal_chart 등)

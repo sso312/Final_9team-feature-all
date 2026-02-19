@@ -5,8 +5,6 @@
 """
 from __future__ import annotations
 
-import hashlib
-import json
 from typing import Any, Dict, List, Optional
 from pathlib import Path
 
@@ -14,16 +12,12 @@ from openai import OpenAI
 from pydantic import BaseModel
 from dotenv import load_dotenv
 
-from src.config.llm_config import INTENT_CACHE_TTL_SEC, OPENAI_MODEL, OPENAI_TIMEOUT_SEC
-from src.utils.llm_guard import run_with_llm_slot
+from src.config.llm_config import OPENAI_MODEL
 from src.utils.logging import log_event
-from src.utils.simple_cache import TTLCache
 
 # 실행 위치와 무관하게 프로젝트 .env를 로드
 _DOTENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(_DOTENV_PATH)
-
-_INTENT_CACHE = TTLCache[Dict[str, Any]](ttl_sec=INTENT_CACHE_TTL_SEC, max_size=2048)
 
 
 # 입력: user_query, df_schema
@@ -312,7 +306,7 @@ def _llm_extract_intent(
     if not api_key:
         raise RuntimeError("OPENAI_API_KEY가 설정되어 있지 않습니다.")
 
-    client = OpenAI(api_key=api_key, timeout=OPENAI_TIMEOUT_SEC)
+    client = OpenAI(api_key=api_key)
 
     system_prompt = (
         "너는 데이터 분석 어시스턴트다. 사용자 질문과 데이터 스키마를 보고 "
@@ -334,8 +328,7 @@ def _llm_extract_intent(
         "analysis_intent 후보: trend, distribution, proportion, comparison, correlation, summary\n"
     )
 
-    response = run_with_llm_slot(
-        client.responses.parse,
+    response = client.responses.parse(
         model=OPENAI_MODEL or "gpt-4o-mini",
         input=[
             {"role": "system", "content": system_prompt},
@@ -365,19 +358,6 @@ def extract_intent(
     time_columns = column_roles.get("time", [])
     categorical_columns = column_roles.get("categorical", [])
 
-    cache_payload = {
-        "user_query": user_query,
-        "columns": columns,
-        "dtypes": dtypes,
-        "retrieved_context": retrieved_context or "",
-    }
-    cache_key = hashlib.sha256(
-        json.dumps(cache_payload, ensure_ascii=False, sort_keys=True, default=str).encode("utf-8")
-    ).hexdigest()
-    cached = _INTENT_CACHE.get(cache_key)
-    if cached is not None:
-        return cached
-
     glossary_intent = _infer_intent_from_glossary(user_query, retrieved_context)
     chart_preference = _infer_chart_preference(user_query)
 
@@ -406,7 +386,7 @@ def extract_intent(
         log_event("intent.llm.success",
                   llm_result.model_dump(exclude_none=True))
 
-        result = {
+        return {
             "analysis_intent": analysis_intent,
             "primary_outcome": primary_outcome,
             "time_var": time_var,
@@ -416,8 +396,6 @@ def extract_intent(
             "extra_analyses": [],
             "user_query": user_query,
         }
-        _INTENT_CACHE.set(cache_key, result)
-        return result
     except Exception as exc:
         # LLM 실패 시 규칙 기반 fallback
         log_event("intent.llm.error", {"error": str(exc)})
@@ -449,7 +427,7 @@ def extract_intent(
             time_var=time_var,
         )
 
-        result = {
+        return {
             "analysis_intent": analysis_intent,
             "primary_outcome": primary_outcome,
             "time_var": time_var,
@@ -458,5 +436,3 @@ def extract_intent(
             "extra_analyses": [],
             "user_query": user_query,
         }
-        _INTENT_CACHE.set(cache_key, result)
-        return result
